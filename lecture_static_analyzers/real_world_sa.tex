@@ -92,7 +92,7 @@
 \title{Static Analysis in the Real World}
 \subtitle[SQA]{Software Quality Assurance --- Static Code Analysis, III}
 \author[F. Sihler]{Florian Sihler}
-\date{December 17, 2025}
+\date{December 16, 2026}
 
 \fancylogos{sp,uulm} % define logos that are spread evenly across the bottom of the title slide
 
@@ -569,7 +569,6 @@
          \node[right=1.33cm,Rect,minimum width=4.5em] (@magic) at(@.east) {~\vphantom{Magic}{\only<8->{\only<9->{\color{gray!34}}\clap{Magic}}}\only<9->{\clap{\kern-.8pt\textbf{Tools}}}~\null};
          \draw[-Kite] ([xshift=5mm]@.east) -- (@magic.west);
       }
-      % and how can we achieve that?... magic :sparkles: but as there is no magic, we need tools... and algorithms
       \onslide<8->{
          \node[above right,xshift=1.3mm] at(@magic.north west) {\scalebox{.45}{\only<-8|handout:0>{\kern-8.5pt\usebox\MagicPenguin}\only<9->{\usebox\MagicPenguinTwo}}};
       }
@@ -604,7 +603,6 @@
          \textsuperscript{1}\,\href{https://www.sonarsource.com/}{sonarsource.com}, \textsuperscript{2}\,\href{https://teamscale.com/}{teamscale.com}, \textsuperscript{3}\,\href{https://lintr.r-lib.org/}{lintr.r-lib.org}, \textsuperscript{4}\,\href{https://codeql.github.com/}{codeql.github.com}%
       };}
    \end{tikzpicture}
-   % TODO: tool examples
    % rather list concrete problems than tools
 \end{uncoverenv}
 \end{frame}
@@ -808,7 +806,6 @@
       \fill[Line-Of-Text=SoftTextGray] ([shift={(2pt,-7.5pt-4.5pt)}]hoverover.north west) rectangle ++(8mm,-3pt);
    % \endscope
 
-   % TODO: outsource window?
    \coordinate (wul) at ([shift={(-5mm,6mm)}]current bounding box.north west);
    \coordinate (wur) at ([shift={(5mm,6mm)}]current bounding box.north east);
    \draw[thin,rounded corners=3pt,SoftGray] ([shift={(-5mm,-5mm)}]current bounding box.south west) rectangle (wur);
@@ -1015,7 +1012,6 @@
    \node[@] (com) at (6,2) {\bfseries Comprehension};
    \node[@] (opt) at (9,-1) {\bfseries Optimization};
    \node[@] (sec) at (1.5,-1.75) {\bfseries Usability};
-   % TODO: block of compilers; language servers
    \onslide<3->{
       \node[xshift=-2.5mm,yshift=2mm] (sonar) at (current bounding box.center) {\Logo{https://www.sonarsource.com/}{sonar}};
    }
@@ -1032,7 +1028,8 @@
       \node[xshift=7mm,yshift=-16mm] (mopsa) at (current bounding box.center) {\raisebox{-.25\height}{\Logo[16mm]{https://mopsa.lip6.fr/}{mopsa}}};
       \node[xshift=-38.5mm,yshift=20mm] (liquidhs) at (current bounding box.center) {\raisebox{-.25\height}{\Logo[25mm]{https://ucsd-progsys.github.io/liquidhaskell/}{liquidhaskell}}};
       \node[xshift=12.5mm,yshift=38mm] (sootup) at (current bounding box.center) {\Logo[22.5mm]{https://github.com/soot-oss/sootup}{sootup}};
-      \node[xshift=40.5mm,yshift=22mm] (flowr) at (current bounding box.center) {\Logo[2.1cm]{https://github.com/flowr-analysis/flowr}{flowR}};
+      \node[xshift=40.5mm,yshift=22mm] (flowr) at (current bounding box.center) {\Logo[2.1cm]{https://flowr-analysis.github.io/flowr/}{flowR}};
+      \node[below left=2mm] (satex) at(fbinfer.south east) {\Logo[1.4cm]{https://eagleoutice.github.io/satex-analyzer/}{satex}};
       \node[xshift=55.5mm,yshift=11mm] (lintr) at (current bounding box.center) {\Logo[1.4cm]{https://github.com/r-lib/lintr}{lintr}};
    }
    \onslide<6->{
@@ -1060,21 +1057,12 @@
                \item<13-> \only<19|handout:5>{\mark\hypertarget{java-language-server}{}}\strut\smash{\mbox{\strut\hyperlink{java-language-server}{Java~}}\rlap{\strut\hyperlink{java-language-server}{Language Server}}}
                \item<14-> \only<20|handout:6>{\mark\hypertarget{lintr}{}}\strut\smash{\mbox{\strut\hyperlink{lintr}{lintr}}}
                \item<15-> \only<21|handout:7>{\mark\hypertarget{flowr}{}}\strut\smash{\mbox{\strut\hyperlink{flowr}{flowR}}}
-            \end{itemize} % TODO: layout
+            \end{itemize}
       \end{multicols}
       };
    }
 \end{tikzpicture}
 \end{frame}
-
-% \begin{frame}
-%    Wir hatten Abstraktionen, Theorie, jetzt mal mehr wie das abläuft
-%    ~> Programm rein, CFG, Basic Blocks, AST, analysis passes, completeness vs. soundness
-% \end{frame}
-
-% \begin{frame}
-%    Tabelle mit astree, sonar lint cube, lintr, .. aber eben auch nicht fehlerfinden sondern z.b. globals, renaming, etc.
-% \end{frame}
 
 \subsection{SonarLint}
 \newsavebox\ExampleCodeCfG
@@ -1125,7 +1113,7 @@ System.out.print(x);
    \endpgfinterruptboundingbox
 \end{tikzpicture}
 \end{lrbox}
-\begin{lrbox}{\ExampleLivenessofCode}% beispiel wann es noch verwendet wird, unterschied zu scope was es live hält solange es sichtbar ist
+\begin{lrbox}{\ExampleLivenessofCode}% liveness: until the last use, unlike scope (as long as it is visible)
 \lstfs{8}
 \begin{tikzpicture}[rect/.style={draw,rounded corners=3pt,semithick,rectangle,minimum width=1.85cm}]
    \node[rect,align=left] (bb1) at (0,0) {%
@@ -1177,7 +1165,6 @@ System.out.print(x);
       \item<5-> We focus on \tikzmarknode{sonar-java}{\href{https://github.com/SonarSource/sonar-java}{\textsb{sonar-java}}}\vspace*{-.55\baselineskip}
    \end{itemize}
    % use CFG, Ast visitor, own parser
-   % TODO: extra features like magic comments as annotations etc. 
    \begin{tikzpicture}[overlay,remember picture]
       \onslide<4->{
          \draw[Kite-,gray] (sonar-support.south east) to[out=-20,in=180] ++(8mm,-1mm) node[right,bottom note] {Separate frontends and analyzers per language!};
@@ -1372,7 +1359,6 @@ for(CFG.Block block : cfg.blocks()) {
 \begin{tikzpicture}[overlay,remember picture]
    \node[below left=4mm] at(current page.north east) {\Logo[2.5cm]{https://www.sonarsource.com/products/sonarlint/}{sonar}};
    \node[above right,bottom note, yshift=4mm] at(current page.south west) {\link{https://github.com/SonarSource/sonar-java/blob/50b7d48e5764545a78a7ef2bf84b8a5ff1f30b3e/java-checks-aws/src/main/java/org/sonar/java/checks/security/HardCodedCredentialsShouldNotBeUsedCheck.java\#L43}{Implementation of Rule S6437}};
-   % TODO: mark heuristics: list of signatures and constant check
    \begin{uncoverenv}<10-|handout:2>
       \xlstsetmintedstyle{plain number}
       \xlstblacklistlinenumbers{111}
@@ -1928,7 +1914,7 @@ try_silently(eval(envir = env,parse(text = code, keep.sou:c:rce = TRUE)))
    \end{tabular}}%
 \end{onlyenv}
    \begin{tikzpicture}[overlay,remember picture]
-      \onslide<4->{\node[below left=4mm,yshift=2mm] at(current page.north east) {\Logo[2.1cm]{https://github.com/flowr-analysis/flowr}{flowr}};}
+      \onslide<4->{\node[below left=4mm,yshift=2mm] at(current page.north east) {\Logo[2.1cm]{https://flowr-analysis.github.io/flowr/}{flowr}};}
       \onslide<3->{
          \node[above left,yshift=5mm,xshift=-3mm] at(current page.south east) {\scalebox{.5}{\usebox\ShookPingu}};
       }
@@ -1976,8 +1962,8 @@ x <- 21 # 42
 \item<9-> We have to intertwine dataflow- and control-flow analysis\ldots
 \end{itemize}
    \begin{tikzpicture}[overlay,remember picture]
-      \node[below left=4mm,yshift=2mm] at(current page.north east) {\Logo[2.1cm]{https://github.com/flowr-analysis/flowr}{flowr}};
-      \node[above right,yshift=4mm,bottom note] at(current page.south west) {\link{https://github.com/flowr-analysis/flowr}{github.com/flowr-analysis/flowr}};
+      \node[below left=4mm,yshift=2mm] at(current page.north east) {\Logo[2.1cm]{https://flowr-analysis.github.io/flowr/}{flowr}};
+      \node[above right,yshift=4mm,bottom note] at(current page.south west) {\link{https://flowr-analysis.github.io/flowr/}{flowr-analysis.github.io/flowr}};
    \end{tikzpicture}
 \end{frame}
 
@@ -2092,7 +2078,7 @@ cat("Product:", prod, "\n")
 \end{tikzpicture}\hspace*{-2cm}
 \end{onlyenv}
 \begin{tikzpicture}[overlay,remember picture]
-   \node[below left=4mm,yshift=2mm] at(current page.north east) {\Logo[2.1cm]{https://github.com/flowr-analysis/flowr}{flowr}};
+   \node[below left=4mm,yshift=2mm] at(current page.north east) {\Logo[2.1cm]{https://flowr-analysis.github.io/flowr/}{flowr}};
    \node[above right,yshift=4mm,bottom note] at(current page.south west) {\link{https://github.com/flowr-analysis/flowr/tree/main/src/dataflow}{github.com/flowr-analysis/flowr/tree/main/src/dataflow}};
 \end{tikzpicture}
 \end{frame}
@@ -2106,7 +2092,7 @@ cat("Product:", prod, "\n")
 \tikzset{K/.style={midway,#1=-.5mm,font=\smaller[3]}}
 \newsavebox\FinalDataFlow
 \colorlet{lgray}{gray!50!white}
-\def\MarkBox#1{#1}%TODO: \fcolorbox{lgray}{white}{#1}}
+\def\MarkBox#1{#1}%
 \newcommand\MarkAt[3][0]{\setbox0=\hbox{~#3~}\makebox[\wd0+1mm][c]{\null\hfill\only<#2|handout:#1>{\bfseries\fboxsep=1pt\expandafter\larger\MarkBox}{\smash{#3}}\null\hfill}}
 \newsavebox\EmptyEnvBox
 \tikzset{%
@@ -2174,7 +2160,6 @@ cat("Product:", prod, "\n")
 }}
 
 \begin{frame}[fragile]{\textcolor{gray}{flowr ---} Dataflow}
-% TODO: complete from 2.17 with read-graphs propagation
 \hypertarget<1>{@DataFlow}{}%
 \lstfs{8}
 \begin{minted}[escapeinside={/*}{*/},lineskip=4pt]{IndexR}
@@ -2300,7 +2285,7 @@ z_0 <- x_1 * y_1/*\onslide<1->*/
 }(1)%
 \end{frame}
 
-\begin{frame}[fragile]{\textcolor{gray}{flowR ---} There Is More\ldots} %  [TODO: Vscode Extension]
+\begin{frame}[fragile]{\textcolor{gray}{flowR ---} There Is More\ldots}
 \begin{onlyenv}<2->
 \begin{center}
 \begin{tikzpicture}[xscale=1.25,Link/.append style={-{Kite[scale=.65]}}]
@@ -2363,7 +2348,7 @@ f_1(39)
       \onslide<2->{
          \node[yshift=-5mm] at(current page.center) {\resizebox{.95\linewidth}!{\usebox\FlowRview}};
       }
-      \node[below left=2mm,yshift=3.5mm] at(current page.north east) {\Logo[2.1cm]{https://github.com/flowr-analysis/flowr}{flowr}};
+      \node[below left=2mm,yshift=3.5mm] at(current page.north east) {\Logo[2.1cm]{https://flowr-analysis.github.io/flowr/}{flowr}};
    \end{tikzpicture}
 \end{frame}
 
@@ -2444,7 +2429,8 @@ f_1(39)
    \node[@base,@lq,xshift=-38.5mm,yshift=20mm] (liquidhs) at (current bounding box.center) {\raisebox{-.25\height}{\Logo[25mm]{https://ucsd-progsys.github.io/liquidhaskell/}{liquidhaskell}}};
    \only<3|handout:1>{\node[@lq,right=1.5mm,yshift=-2pt] at(liquidhs.east) {Verify properties at compile time};}
    \node[@base,xshift=12.5mm,yshift=38mm] (sootup) at (current bounding box.center) {\Logo[22.5mm]{https://github.com/soot-oss/sootup}{sootup}};
-   \node[@base,xshift=40.5mm,yshift=22mm] (flowr) at (current bounding box.center) {\Logo[2.1cm]{https://github.com/flowr-analysis/flowr}{flowR}};
+   \node[@base,xshift=40.5mm,yshift=22mm] (flowr) at (current bounding box.center) {\Logo[2.1cm]{https://flowr-analysis.github.io/flowr/}{flowR}};
+   \node[@base,below left=2mm] (satex) at(fbinfer.south east) {\Logo[1.4cm]{https://eagleoutice.github.io/satex-analyzer/}{satex}};
    \node[@base,xshift=55.5mm,yshift=11mm] (lintr) at (current bounding box.center) {\Logo[1.4cm]{https://github.com/r-lib/lintr}{lintr}};
    \node[@base,@clang,xshift=42.5mm,yshift=-9mm] (llvm) at (current bounding box.center) {\raisebox{-.25\height}{\Logo[1.25cm]{https://llvm.org}{llvm}}~\textsb{Clang}};
    \only<7|handout:3>{\node[@infer,left=1.5mm,align=left] at(llvm.west) {Determine registers, scheduling, types~\ldots\\
@@ -2509,7 +2495,7 @@ f_1(39)
 
 \AtBeginSection{}
 \begin{frame}[allowframebreaks]{References}
-   \printbibliography[title={}] % TODO
+   \printbibliography[title={}]
 \end{frame}
 
 \end{document}

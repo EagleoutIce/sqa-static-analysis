@@ -12,17 +12,17 @@
    impl language       = {C++, R},
 %  -----------------------------------------------
    % https://github.com/UWQuickstep/rosa/blob/623ce962306c28f0cacee97b612fcf1dad652975/old/static_analysis.cpp
-   references          = \y, % they resolve as far as i am aware
+   references          = \y, % resolved
    assignments         = \y, % at least they show examples with <-; source: handle all of them
    func assignments    = \n, % does not handle
    value tracing       = \n, % constant propagation is planned but not implemented
    controlflow         = \p, % talk about handling loops
    non-standard eval   = \n, % i can't find anything regarding that
    (special) operators = \n, % partially for codegen but not for static analysis
-   function calls      = \p, % tag for loops (i think against closures?)
+   function calls      = \p, % tags for loops
    libraries           = \n, % not handled
    quotation           = \n, % not handled
-   reflection          = \p, % they at least trigger for body and formals (but not for environment?)
+   reflection          = \p, % triggers for body and formals, not for environment
    side effects        = \n, % do not seem to handle it
    static scope        = \y, % talk about it
    dynamic scope       = \n, % do not handle

@@ -12,22 +12,22 @@
    references          = \y, % at least resolve
    % i am not finding anything in these sources!
    assignments         = \y, % special assignment handler
-   func assignments    = \n, % ?
-   value tracing       = \p, % itr tracks lengths of the output so that can be argued i guess?
-   controlflow         = \n, % just traverses all branches; only for loop? not repeat/while
+   func assignments    = \n,
+   value tracing       = \p, % tracks output lengths
+   controlflow         = \n, % traverses all branches; for loops only, not repeat/while
    non-standard eval   = \n, % have special function handlers for eval
    (special) operators = \p, % treated as calls
-   function calls      = \p, % they traverse them but does not link with redefs?
+   function calls      = \p, % traversed, but not linked with redefinitions
    libraries           = \p, % use their export list
-   quotation           = \n, % has to my knowledge no handling for it
+   quotation           = \n, % no handling
    reflection          = \n, % neither body, nor substitute, ...
-   side effects        = \n, % does not handle fcalls to my knowledge
+   side effects        = \n, % does not handle side effects of function calls
    static scope        = \y, % yes, have lexical scoping
-   dynamic scope       = \n, % no, no eval.parent etc?
+   dynamic scope       = \n, % no handling of eval.parent etc.
    pointer analysis    = \n, %
-   external files      = \n, % i mean they detect them, but no load (if not R package and R support)
-   processors          = \n, % i can find no support whatsoever
+   external files      = \n, % detected, but not loaded (except for R package support)
+   processors          = \n, % no support
    hooks               = \n, % does not appear
    ffi                 = \n, % does not appear
-   types               = \n  % marked as todo? do not infer statically but have them
+   types               = \n  % not inferred statically
 }\\%

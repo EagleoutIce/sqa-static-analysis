@@ -21,12 +21,12 @@
    libraries           = \n, % does not include libraries
    quotation           = \p, % simply ignores content
    reflection          = \n, % neither body, nor substitute, ...
-   side effects        = \n, % does not handle fcalls to my knowledge
+   side effects        = \n, % does not handle side effects of function calls
    static scope        = \y, % yes, have lexical scoping
-   dynamic scope       = \n, % no, no eval.parent etc?
+   dynamic scope       = \n, % no handling of eval.parent etc.
    pointer analysis    = \n, % they just track values
    external files      = \n, % nothing for source etc!
-   processors          = \n, % i can find no support whatsoever
+   processors          = \n, % no support
    hooks               = \n, % does not appear
    ffi                 = \n, % does not appear
    types               = \n  % no type information

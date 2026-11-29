@@ -23,8 +23,8 @@
    static scope        = \y, % yes, have lexical scoping
    dynamic scope       = \p, % if the caller is known they link the parent env
    pointer analysis    = \n, % i do not think they handle that => asked
-   external files      = \n, % i mean they detect them, but no load (if not R package and R support)
-   processors          = \n, % i can find no support whatsoever
+   external files      = \n, % detected, but not loaded (except for R package support)
+   processors          = \n, % no support
    hooks               = \n, % does not appear
    ffi                 = \n, % does not appear
    types               = \y  % have a type system which the try to extract statically, even though it appears to be rudimentary

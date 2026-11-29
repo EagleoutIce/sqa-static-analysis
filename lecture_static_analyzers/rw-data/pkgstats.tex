@@ -1,4 +1,4 @@
-% currently not on CRAN for (policy violation?)
+% currently not on CRAN
 % https://github.com/universal-ctags/ctags/blob/master/parsers/r.c
 \Row{
    name                = \{pkgstats\},
@@ -10,9 +10,9 @@
    goal                = pkg. insights,
    impl language       = {R, C++},
 %  -----------------------------------------------
-   references          = \y, % i think they link on what is exported
+   references          = \y, % linked via exports
    assignments         = \p, % it is relying on the symbols extracted by ctags/gtags
-   func assignments    = \n, % to my knowledge ctags and gtags do not have support
+   func assignments    = \n, % ctags and gtags do not support them
    value tracing       = \n, % handles no values
    controlflow         = \n, % no support
    non-standard eval   = \n, % no support
@@ -22,7 +22,7 @@
    quotation           = \n, % no support
    reflection          = \n, % no support
    side effects        = \n, % ctags/gtags does not track them
-   static scope        = \p, % to my knowledge it is not as good in tracking them
+   static scope        = \p, % limited tracking
    dynamic scope       = \n, % no support
    pointer analysis    = \n, % far from it
    external files      = \n, % not loaded etc.

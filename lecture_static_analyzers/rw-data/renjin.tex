@@ -2,7 +2,7 @@
    name                = renjin,
    doc url             = {https://www.renjin.org},
    cite                = {bertram2013renjin},
-   active              = y, % maybe? i have send a mail.
+   active              = y,
    last updated        = 2021,
    method              = {SSA, CFG},
    goal                = execute~R,
@@ -17,8 +17,8 @@
    non-standard eval   = \n, % afaik they do not handle it specially
    (special) operators = \p, % treat it similar to calls
    function calls      = \p, % try to link them with their uses but do not statically try to inline etc.
-   libraries           = \n, % i think they only track required packages in description files
-   quotation           = \n, % as far as i am aware they do not handle statically
+   libraries           = \n, % only tracks required packages in DESCRIPTION files
+   quotation           = \n, % not handled statically
    reflection          = \n, % neither body, nor substitute, ...
    side effects        = \p, % try track if a value is pure
    static scope        = \y, % yes, have lexical scoping

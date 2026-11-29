@@ -23,16 +23,16 @@
    controlflow         = \p, % supports condition threading/otherwise only for dead code
    non-standard eval   = \n, % not implemented
    (special) operators = \n, % treated as calls
-   function calls      = \n, % planned but to my knowledge not implemented
+   function calls      = \n, % planned, not implemented
    libraries           = \n, % not implemented
    quotation           = \n, % not implemented
    reflection          = \n, % neither body, nor substitute, ...
    side effects        = \n, % not implemented
    static scope        = \y, % track function envs
-   dynamic scope       = \n, % no, no eval.parent etc?
+   dynamic scope       = \n, % no handling of eval.parent etc.
    pointer analysis    = \n, % no
-   external files      = \n, % i mean they detect them, but no load (if not R package and R support)
-   processors          = \n, % i can find no support whatsoever
+   external files      = \n, % detected, but not loaded (except for R package support)
+   processors          = \n, % no support
    hooks               = \n, % does not appear
    ffi                 = \n  % does not appear
 }\\%

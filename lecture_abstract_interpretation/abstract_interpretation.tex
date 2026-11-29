@@ -123,7 +123,7 @@
 \title[Abstract Interpretation]{Abstract Interpretation}
 \subtitle[SQA]{Software Quality Assurance --- Static Code Analysis, II}
 \author[F. Sihler]{Florian Sihler}
-\date{December 10, 2025}
+\date{December 9, 2026}
 
 \fancylogos{sp,uulm} % define logos that are spread evenly across the bottom of the title slide
 
@@ -513,7 +513,6 @@ public static void main(String[] args) {
 
 \newsavebox\PowersetZHasse
 \newsavebox\TestBox
-% TOOD: measure and only box if larger?
 \begin{lrbox}{\PowersetZHasse}
 \def\S#1{\savebox\TestBox{\footnotesize\absexpr{\Set{#1}}}\ifdim\ht\TestBox>5mm\makebox[5mm][c]{\usebox\TestBox}\else\usebox\TestBox\fi}\color{gray}%
 \begin{tikzpicture}
@@ -1669,7 +1668,7 @@ int |\tikzmarknode{bsem-var-x}{\strut}|x |\tikzmarknode{bsem-assign}{\strut}|= |
 \end{frame}
 \AtBeginSection{}
 \begin{frame}[allowframebreaks]{References}
-   \printbibliography[title={}] % TODO
+   \printbibliography[title={}]
 \end{frame}
 
 

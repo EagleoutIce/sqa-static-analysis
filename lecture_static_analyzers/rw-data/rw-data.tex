@@ -1,12 +1,6 @@
-% fragen:
-% 1. einzelne doch ausblenden
-% 2. dynamische noch einblenden?
-% 3. wie strikt sein wenn base::eval genutzt wird für abstract interpretation?
-% 4. zweite Person drüberschauen lassen?
-% 5. Wie sind die Kategorien?
 % https://memtools.r-lib.org/
-% only a few of them are just built for static analysis, funnily not all
-% of course just not having something does not mean that they _need_ it
+% only a few of them are built for static analysis
+% lacking a feature does not mean that a tool needs it
 
 \input{rw-data/checkglobals.tex}
 \input{rw-data/codeanalysis.tex}
@@ -34,10 +28,9 @@
 % \input{rw-data/roger.tex} % is just lintr but waaaay less sophisitated and with much less tatic aalysis
 % \input{rw-data/styler.tex}
 % \input{rw-data/typed.tex}
-% TODO: limit to static? probably at least move those down (last position) for the story
 % we do not need pretty printer without "real" static analysis
 % \input{rw-data/adaptalint.tex}
-% https://github.com/jimhester/lookup nice (?)
+% https://github.com/jimhester/lookup
 % focused on packages, use other packages for analysis
 % \input{rw-data/goodpractice.tex}
 % \input{rw-data/pkgcheck.tex}
@@ -63,7 +56,7 @@
 % \input{rw-data/cxxr.tex} % similar to rho
 % \input{rw-data/raas.tex} % currently excluded, does only use other libraries to achieve its goal
 % \input{rw-data/rho.tex} %  does not use anything / codetools
-% \input{rw-data/riposte.tex} % none?
+% \input{rw-data/riposte.tex}
 % \input{rw-data/rllvm.tex}
 % \input{rw-data/terr.tex}
 % \input{rw-data/tracer.tex} % dynamic

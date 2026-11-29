@@ -18,16 +18,16 @@
    (special) operators = \p, % treated as calls
    function calls      = \n, % not tracked at all
    libraries           = \n, % are not handled
-   quotation           = \n, % has to my knowledge no handling for it
+   quotation           = \n, % no handling
    reflection          = \n, % neither body, nor substitute, ...
-   side effects        = \n, % does not handle fcalls to my knowledge
+   side effects        = \n, % does not handle side effects of function calls
    static scope        = \y, % yes, have lexical scoping
-   dynamic scope       = \n, % no, no eval.parent etc?
+   dynamic scope       = \n, % no handling of eval.parent etc.
    pointer analysis    = \n, % just stubbed
-   external files      = \n, % i mean they detect them, but no load (if not R package and R support)
-   processors          = \n, % i can find no support whatsoever
+   external files      = \n, % detected, but not loaded (except for R package support)
+   processors          = \n, % no support
    hooks               = \n, % does not appear
-   ffi                 = \n, % does not appear (just marked as todo)
+   ffi                 = \n, % does not appear
    types               = \n, % handled by RTypeInferenc
    exposes df          = \y
 }\\%

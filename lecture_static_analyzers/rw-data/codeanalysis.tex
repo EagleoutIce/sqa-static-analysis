@@ -20,12 +20,12 @@
    libraries           = \p, % rely on Code Depends
    quotation           = \p, % just ignores the content
    reflection          = \n, % neither body, nor substitute, ...
-   side effects        = \n, % not supported; to my knowledge they ignore code depends here
+   side effects        = \n, % not supported; CodeDepends information is ignored here
    static scope        = \y, % yes, have lexical scoping
-   dynamic scope       = \n, % no, no eval.parent etc?
+   dynamic scope       = \n, % no handling of eval.parent etc.
    pointer analysis    = \n, % they just track values
    external files      = \p, % track sourced files
-   processors          = \n, % i can find no support whatsoever
+   processors          = \n, % no support
    hooks               = \n, % does not appear
    ffi                 = \n, % does not appear
    types               = \p,  % it re-exposes the table view of RTypeInference

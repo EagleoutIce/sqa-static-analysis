@@ -2,7 +2,7 @@
 \def\planned{}% \llap{\smash{\raisebox{.95pt}{\faCaretUp}\kern1.33pt}}
 \def\gy{&\color{gray}\G\faCircle} % yes but presented by dynamic analysis
 % \def\m{&\G\faDotCircleO} % most but not all
-\def\p{&\G\faCircleO} % partial | faDotCircleO ?
+\def\p{&\G\faCircleO} % partial
 % probable (e.g. with eval)
 \def\n{&\G\phantom{\faCircleO}}               % no
 \protected\def\rhead#1{\makecell[b{l}]{\rlap{\sffamily\rotatebox{45}{\strut#1\strut}}}}
@@ -78,10 +78,10 @@
    \oExternalFiles
    \oProcessors
    \oHooks
-   \oFFI 
+   \oFFI
    \oExposesDf
-   & 
-   \G\oGoal & \G\oMethod 
+   &
+   \G\oGoal & \G\oMethod
    \tikzmarknode{\tname @end}\strut
    % \ifactive\else
    %    \tikz[overlay,remember picture]{\draw[line cap=round,lightgray,opacity=.8]([xshift=-1mm,yshift=1pt]\tname @start.east)coordinate (@)--([xshift=1mm]@-|\tname @end.east);}%
