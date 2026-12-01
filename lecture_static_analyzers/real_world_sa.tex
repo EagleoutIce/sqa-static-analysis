@@ -7,6 +7,10 @@
    % handout,
    professionalfonts
 ]{beamer}
+% gaps version (*-gaps.tex) predefines these to hide quiz answers
+\providecommand\AnsHO{2}% handout slide showing quiz answers
+\providecommand\AnsAll{1-}% quiz answers shown on all handout slides
+\providecommand\QHO{2}% handout slide of quiz context (kept in gaps)
 
 \usepackage[T1]{fontenc}
 \usepackage[utf8]{inputenc}
@@ -278,7 +282,7 @@
 \end{tikzpicture}
 \end{frame}
 
-\def\sol#1#2{\onslide<#1-|handout:2>{\textcolor{darkgray}{\footnotesize\textit{#2}\endgraf}}}
+\def\sol#1#2{\onslide<#1-|handout:\AnsHO>{\textcolor{darkgray}{\footnotesize\textit{#2}\endgraf}}}
 \begin{frame}{On the Bread and Butter of Static Analysis}
    \vspace*{-3pt}\begin{enumerate}
       \itemsep7.75pt
@@ -410,7 +414,7 @@
             }}
          };
       }
-      \begin{uncoverenv}<handout:2>         
+      \begin{uncoverenv}<handout:\AnsHO>         
       \onslide<10->{%
          \node[right=2.5mm,font=\small] (@) at(long@i1.east) {\AbstractInfo{x \in \IntCC01}};
          \node[left=1mm] (@b) at(long@i1.west) {};

@@ -8,6 +8,10 @@
    % handout,
    professionalfonts
 ]{beamer}
+% gaps version (*-gaps.tex) predefines these to hide quiz answers
+\providecommand\AnsHO{2}% handout slide showing quiz answers
+\providecommand\AnsAll{1-}% quiz answers shown on all handout slides
+\providecommand\QHO{2}% handout slide of quiz context (kept in gaps)
 
 \usepackage[T1]{fontenc}
 \usepackage[utf8]{inputenc}
@@ -635,7 +639,7 @@ public static void main(String[] args) {
       \draw[lightgray,-Kite] ([xshift=.35cm]@.south west)
          to[bend right=20] (@2.west);
    }
-   \onslide<5-|handout:2>{
+   \onslide<5-|handout:\AnsHO>{
       \node[Rect,left=5mm] (@) at(current page.east) {\usebox\HasseWip};
       \node[below right,yshift=1mm,font=\footnotesize\bfseries,align=left] at (@.south west) {Hasse Diagram of \absexpr{\mathbf{(\P(\Set{0, 3, -2}), \subseteq)}}};
    }
@@ -974,14 +978,14 @@ int d = c - b; |\tikzmark{n@d1}|
    \item<2-> Suppose, you use the interval domain, what are your best abstractions if \texttt{u} is an unknown integer?\vspace{-.5\baselineskip}
    \begin{multicols}{2}
    \begin{itemize}
-      \item<3-> \absexpr{\alpha(\text{\!\bjava{u}}) = \onslide<4-|handout:2>{\IntCC{-\infty}{\infty}}}
-      \item<3-> \absexpr{\alpha(\text{\!\bjava{u + 1}}) = \onslide<5-|handout:2>{\IntCC{-\infty}{\infty}}}
-      \item<3-> \absexpr{\alpha(\text{\!\bjava{u * 0}}) = \onslide<6-|handout:2>{\IntCC00}}
-      \item<3-> \absexpr{\alpha(\text{\!\bjava{sin(u)}}) = \onslide<7-|handout:2>{\IntCC{-1}{1}}}
+      \item<3-> \absexpr{\alpha(\text{\!\bjava{u}}) = \onslide<4-|handout:\AnsHO>{\IntCC{-\infty}{\infty}}}
+      \item<3-> \absexpr{\alpha(\text{\!\bjava{u + 1}}) = \onslide<5-|handout:\AnsHO>{\IntCC{-\infty}{\infty}}}
+      \item<3-> \absexpr{\alpha(\text{\!\bjava{u * 0}}) = \onslide<6-|handout:\AnsHO>{\IntCC00}}
+      \item<3-> \absexpr{\alpha(\text{\!\bjava{sin(u)}}) = \onslide<7-|handout:\AnsHO>{\IntCC{-1}{1}}}
    \end{itemize}
    \end{multicols}
    \item<8-> What is the best concretization of \absexpr{\IntCC{-5}{5}}? What do we loose?\\
-   \onslide<9-|handout:2>{%
+   \onslide<9-|handout:\AnsHO>{%
       \absexpr{\gamma(\IntCC{-5}{5}) = \Set{-5, -4, \ldots, 4, 5}}. We loose\ldots
       \begin{itemize}
          \item \footnotesize Exact values and distribution information
@@ -989,7 +993,7 @@ int d = c - b; |\tikzmark{n@d1}|
          \item \footnotesize Potential sequences (e.g., \bjava{for(i=0; i<n; i++) :ldots:})
       \end{itemize}
    }
-   \item<10-|handout:2> But, how do we handle loops? Recursion?
+   \item<10-|handout:\QHO> But, how do we handle loops? Recursion?
 \end{itemize}   
 \end{frame}
 
@@ -1394,7 +1398,7 @@ int |\tikzmarknode{bsem-var-x}{\strut}|x |\tikzmarknode{bsem-assign}{\strut}|= |
       \itemsep8pt
       \item<3-> Define the lattice! \textcolor{gray}{\footnotesize(there are many solutions)}\hfill{
          \llap{\smash{%
-\raisebox{-\height+2\baselineskip}{\onslide<7-|handout:2>{%
+\raisebox{-\height+2\baselineskip}{\onslide<7-|handout:\AnsHO>{%
 \begingroup
 \scriptsize
 \begin{tikzpicture}[line cap=round,x=7.5mm,y=3mm,darkgray]
@@ -1410,7 +1414,7 @@ int |\tikzmarknode{bsem-var-x}{\strut}|x |\tikzmarknode{bsem-assign}{\strut}|= |
          }}
       }\\[-2pt]
       \textit{\footnotesize drawing the hasse diagram is enough for us here}\\
-      \onslide<7-|handout:2>{%
+      \onslide<7-|handout:\AnsHO>{%
          \textcolor{darkgray}{%
             \absexpr{
                \mathcal{L} = (
@@ -1431,7 +1435,7 @@ int |\tikzmarknode{bsem-var-x}{\strut}|x |\tikzmarknode{bsem-assign}{\strut}|= |
    | \(\expr_1 + \expr_2\) : \Comment{\text{\subnode{add}{addition}}}
    ;;
 \end{bnf}\begin{tikzpicture}[overlay,remember picture]
-   \onslide<8-|handout:2>{%
+   \onslide<8-|handout:\AnsHO>{%
       \node[right=20mm,yshift=.25mm+2mm,text width=8cm,font=\footnotesize,darkgray] (@1) at (constant.east) {%
           \absexpr{\EvaluateExpr{\texttt{c}}\Environment \asdef\eq \begin{cases}
              \geq\!0 & \text{if } \texttt{c} > 0 \\
@@ -1454,20 +1458,20 @@ int |\tikzmarknode{bsem-var-x}{\strut}|x |\tikzmarknode{bsem-assign}{\strut}|= |
          ~~~~~~~~~~~~\absexpr{x \oplus y = y \oplus x}
       };%
    }
-   \onslide<9-|handout:2>{
+   \onslide<9-|handout:\AnsHO>{
       \draw[Kite-,gray,line cap=round] (eval-expr-writing.north) to[out=140,in=0] ++(-.5,.15) node[left,font=\scriptsize] {short for \absexpr{\text{evalExpr}(\expr, \Environment=env)}};
    }
 \end{tikzpicture}
       \item<5-> Provide an integer concretization for~\absexpr{\gamma(\text{0})} and 
       \absexpr{\gamma(\leq\!0)}!\\[2pt]
-      \onslide<10-|handout:2>{%
+      \onslide<10-|handout:\AnsHO>{%
          \textcolor{darkgray}{%
             \absexpr{\gamma(0) = \{0\}},\quad
             \absexpr{\gamma(\leq\!0) = \{n \in \mathbb{Z} \mid n \leq 0\}}%
          }%
       }
       \item<6-> Do we need widening? If so, define \absexpr{\widen}!\\[2pt]
-         \onslide<11-|handout:2>{\textcolor{darkgray}{\textit{We do not need widening here as our lattice is finite\\and our semantics do not introduce new elements. (We will concretize this next week.)}}}
+         \onslide<11-|handout:\AnsHO>{\textcolor{darkgray}{\textit{We do not need widening here as our lattice is finite\\and our semantics do not introduce new elements. (We will concretize this next week.)}}}
    \end{enumerate}}
    };
    }

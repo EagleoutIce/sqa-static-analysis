@@ -8,6 +8,10 @@
    % handout,
    professionalfonts
 ]{beamer}
+% gaps version (*-gaps.tex) predefines these to hide quiz answers
+\providecommand\AnsHO{2}% handout slide showing quiz answers
+\providecommand\AnsAll{1-}% quiz answers shown on all handout slides
+\providecommand\QHO{2}% handout slide of quiz context (kept in gaps)
 
 \usepackage[T1]{fontenc}
 \usepackage[utf8]{inputenc}
@@ -1321,11 +1325,11 @@ lines(r\$time, r\$score)\hfill\smash{\raisebox{4pt}{\lab{vis.}}}}
 \end{minted}
 \end{uncoverenv}
 
-\onslide<4->{
+\onslide<4-|handout:\AnsAll>{
    \hspace*{9.5em}\textcolor{gray}{\faCaretDown}
 }
 
-\begin{uncoverenv}<5->
+\begin{uncoverenv}<5-|handout:\AnsAll>
 \begin{minted}[escapeinside={|}{|}]{java}
 |\textbf{final int}| PAGES = 220;
 |\textbf{final int}| MINUTES_PER_PAGE = 10;
@@ -1336,7 +1340,7 @@ lines(r\$time, r\$score)\hfill\smash{\raisebox{4pt}{\lab{vis.}}}}
 \end{minted}
 \end{uncoverenv}
 \begin{tikzpicture}[overlay,remember picture]
-   \onslide<3->{
+   \onslide<3-|handout:\AnsAll>{
       \draw[-Kite,gray] ([xshift=3mm]number-sample.south) to[out=-45,in=180] ++(5mm,-1.33mm) node[right,font=\scriptsize,gray,yshift=-.75pt] {Apples? Oranges?};
    }
 \end{tikzpicture}
@@ -1379,10 +1383,10 @@ lines(r\$time, r\$score)\hfill\smash{\raisebox{4pt}{\lab{vis.}}}}
 \end{uncoverenv}
 \begin{tikzpicture}[overlay,remember picture]
    \node[above right=3.5mm,gray,xshift=3mm] at(current page.south west) {\scriptsize\url{http://support.apple.com/kb/HT6147}};
-   \onslide<3->{%
+   \onslide<3-|handout:\AnsAll>{%
       \draw[Kite-,red] (error-loc-1.east) to[out=20,in=180] ++(5.5mm,1.5mm) node[right,font=\scriptsize\bfseries,yshift=-.75pt] {Wellp!};
    }
-   \onslide<4->{
+   \onslide<4-|handout:\AnsAll>{
       \draw[Kite-,red] (error-loc-2.east) to[out=-20,in=180] ++(5.5mm,-1.5mm) node[right,font=\scriptsize\bfseries,yshift=-.75pt] {Now, \textit{err} can be~0, signaling a valid signature!};
    }
 \end{tikzpicture}
@@ -1622,49 +1626,49 @@ static int gcdBad(int a, int b) {
 \end{uncoverenv}
 \begin{lrbox}{\SimpleCFG}
 \begin{tikzpicture}[Rect/.append style={font=\scriptsize,align=left}]
-\onslide<5->{
+\onslide<5-|handout:\AnsAll>{
    \node[Rect] (a) {2};
 }
-\onslide<6->{
+\onslide<6-|handout:\AnsAll>{
    \node[Rect,right=3.5mm,rounded corners=9pt] (b) at (a.east) {3};
 }rounded corners=4.5pt,
-\onslide<7->{
+\onslide<7-|handout:\AnsAll>{
    \draw[-Kite,gray] (a) -- (b);
 }
-\onslide<8->{
+\onslide<8-|handout:\AnsAll>{
    \node[Rect,below right=3mm] (c) at (b.south) {5};
    \node[Rect,below left=3mm] (d) at (b.south) {4};
    \draw[-Kite] (b) to[edge node={node[right,yshift=.5mm] {\footnotesize\textit{F}}}] (c);
    \draw[-Kite] (b) to[edge node={node[left,yshift=.5mm] {\footnotesize\textit{T}}}] (d);
 }
-\onslide<9->{
+\onslide<9-|handout:\AnsAll>{
    \node[Rect,below=3mm,rounded corners=9pt] (i) at (b.south|-c.south) {6};
    \draw[-Kite,gray] (c) -- (i);
    \draw[-Kite,gray] (d) -- (i);
 },gray
-\onslide<10->{
+\onslide<10-|handout:\AnsAll>{
    \node[Rect,below=3mm,rounded corners=9pt] (e) at (i.south) {8};
    \draw[-Kite] (i) to[edge node={node[right] {\footnotesize\textit{T}}}] (e);
 }
-\onslide<11->{
+\onslide<11-|handout:\AnsAll>{
    \node[Rect,right=3.5mm] (h) at (e.east) {7};
    \draw[-Kite] (e) to[edge node={node[above] {\footnotesize\textit{F}}}] (h);
 }
-\onslide<12->{
+\onslide<12-|handout:\AnsAll>{
    \draw[rounded corners=4.5pt,gray,-Kite] (h.north) |- (i.east);
 }
-\onslide<13->{
+\onslide<13-|handout:\AnsAll>{
    \node[Rect,below=3mm,double] (g) at(e.south) {9};
    \draw[-Kite] (e) to[edge node={node[right] {\footnotesize\textit{T}}}] (g);
 }
-\onslide<14->{
+\onslide<14-|handout:\AnsAll>{
    \node[Rect,left=3.5mm,double] (f) at (e.west) {12};
    \draw[rounded corners=4.5pt,-Kite] (i) -| (f.north) node[pos=0.25,above] {\footnotesize\textit{F}};
 }
 \end{tikzpicture}
 \end{lrbox}
 \begin{tikzpicture}[overlay,remember picture]
-\onslide<4-|handout:2>{ 
+\onslide<4-|handout:\QHO>{ 
    \node[left=3.5mm,xshift=-1cm,Rect,inner sep=5.5pt]
       (@c) at(current page.east) {\usebox\SimpleCFG};
    \node[below right] at(@c.south west) {\scriptsize\textsb{CFG}};
@@ -1673,9 +1677,9 @@ static int gcdBad(int a, int b) {
    \node[above=7.5mm,text width=8cm,font=\footnotesize] at(current page.south) {%
      \begin{itemize}
          \item How to find dead code?\\
-               \onslide<16-|handout:2>{E.g., nodes not reachable from the start node.}
+               \onslide<16-|handout:\AnsHO>{E.g., nodes not reachable from the start node.}
          \item<17-> How to find infinite loops?\\
-               \onslide<18-|handout:2>{E.g., nodes that cannot reach an exit node.}
+               \onslide<18-|handout:\AnsHO>{E.g., nodes that cannot reach an exit node.}
      \end{itemize} 
    };
 }
@@ -1751,7 +1755,7 @@ static int gcdBad(int a, int b) {
          Anomalies?
       };   
    }
-   \onslide<13->{
+   \onslide<13-|handout:\AnsAll>{
       \node[above=6.25mm,xshift=-1.5cm] at(current page.south) {\scalebox{.95}{\usebox\AnomaliesFM}};
    }
 \end{tikzpicture}
@@ -1780,7 +1784,7 @@ static int gcdBad(int a, int b) {
 \end{lrbox}
 \begin{frame}{Let's Run an Example!}
 \begin{tikzpicture}[overlay,remember picture]
-   \node[below left=2.25mm] (@) at(current page.north east) {\scalebox{.9}{\usebox\AnomaliesFM}};
+   \onslide<1-|handout:\AnsAll>{\node[below left=2.25mm] (@) at(current page.north east) {\scalebox{.9}{\usebox\AnomaliesFM}};}
    \onslide<2->{
       \node[right=1cm,yshift=-7.5mm] (@c) at(current page.west) {\usebox\SimpleCFG};
    }
@@ -1789,45 +1793,45 @@ static int gcdBad(int a, int b) {
       \node[right=4mm] (@y) at(@x.east) {\bfseries\texttt{y}};
       \node[right=4mm] (@res) at(@y.east) {\bfseries\texttt{res}};
    }
-   \onslide<4->{
+   \onslide<4-|handout:\AnsAll>{
       \node at(start-|@x) {u};
       \node at(start-|@y) {u};
    }
-   \onslide<5->{
+   \onslide<5-|handout:\AnsAll>{
       \node at(a-|@x) {d};
       \node at(a-|@y) {d};
    }
-   \onslide<6->{
+   \onslide<6-|handout:\AnsAll>{
       \node (ur1) at(b-|@res) {u};
    }
-   \onslide<7->{
+   \onslide<7-|handout:\AnsAll>{
       \node at(c-|@x) {r};
       \node at(c-|@y) {r};
    }
-   \onslide<8->{
+   \onslide<8-|handout:\AnsAll>{
       \coordinate[yshift=3.5mm] (mark@ul) at(d-|@x);
       \node[yshift=3.5mm] (ur2) at(d-|@res) {r};
       \node[yshift=3.5mm] (dd1) at(d-|@y) {d};
    }
-   \onslide<9->{
+   \onslide<9-|handout:\AnsAll>{
       \node (dd2) at(d-|@y) {d};
       \node at(d-|@x) {r};
    }
-   \onslide<10->{
+   \onslide<10-|handout:\AnsAll>{
       \node[yshift=-3.5mm] at(d-|@res) {d};
       \node[yshift=-3.5mm] at(d-|@x) {r};
       \coordinate (mark@lr) at ([yshift=-3.5mm]d-|@res);
    }
-   \onslide<11->{
+   \onslide<11-|handout:\AnsAll>{
       \node (bur2) at(e-|@res) {r};
    }
-   \onslide<12->{
+   \onslide<12-|handout:\AnsAll>{
       \node at(end-|@res) {u};
       \node at(end-|@x) {u};
       \node (du2) at(end-|@y) {u};
    }
    % we also have to consider both positions
-   \onslide<13->{
+   \onslide<13-|handout:\AnsAll>{
       \draw[gray,thick,rounded corners=4pt]
          ([xshift=-3mm,yshift=3mm]mark@ul)
             node[above right,yshift=-.5mm] {\scriptsize\textbf{True}}
@@ -1835,25 +1839,25 @@ static int gcdBad(int a, int b) {
          ([xshift=3mm,yshift=-3mm]mark@lr);
    }
    \pgfonlayer{background}
-   \onslide<14->{
+   \onslide<14-|handout:\AnsAll>{
       \draw[thick,rounded corners=4pt,red,fill=red,fill opacity=.15]
          (dd1.north west)
             rectangle
          (dd2.south east);
    }
-   \onslide<16->{
+   \onslide<16-|handout:\AnsAll>{
       \draw[thick,rounded corners=4pt,red,fill=red,fill opacity=.15]
          ([xshift=-1mm,yshift=-1mm]dd2.north west)
             rectangle
          ([xshift=1mm]du2.south east);
    }
-   \onslide<18->{
+   \onslide<18-|handout:\AnsAll>{
       \draw[thick,rounded corners=4pt,red,fill=red,fill opacity=.15]
          (ur1.north west)
             rectangle
          (ur2.south east);
    }
-   \onslide<20->{
+   \onslide<20-|handout:\AnsAll>{
       \draw[thick,rounded corners=4pt,red,fill=red,fill opacity=.15]
          ([xshift=-1mm,yshift=1mm]ur1.north west) coordinate (@)
            -| ([xshift=4mm,yshift=-1mm]bur2.south east)
@@ -1864,10 +1868,10 @@ static int gcdBad(int a, int b) {
    \endpgfonlayer
    \node[left=6mm,text width=6.5cm,yshift=-1cm,font=\small] at(current page.east) {%
       \begin{itemize}
-         \item<15-> \parbox{2.5em}{\textbf{\textcolor{red}{[dd]}}:} Unnecessary definition
-         \item<17-> \parbox{2.5em}{\textbf{\textcolor{red}{[du]}}:} Definition without ref.
-         \item<19-> \parbox{2.5em}{\textbf{\textcolor{red}{[ur]}}:} Ref. without prior definition
-         \item<21> Consider all paths through the CFG!
+         \item<15-|handout:\AnsAll> \parbox{2.5em}{\textbf{\textcolor{red}{[dd]}}:} Unnecessary definition
+         \item<17-|handout:\AnsAll> \parbox{2.5em}{\textbf{\textcolor{red}{[du]}}:} Definition without ref.
+         \item<19-|handout:\AnsAll> \parbox{2.5em}{\textbf{\textcolor{red}{[ur]}}:} Ref. without prior definition
+         \item<21|handout:\AnsAll> Consider all paths through the CFG!
       \end{itemize}
     };
 \end{tikzpicture}
@@ -2041,21 +2045,21 @@ static int gcdBad(int a, int b) {
 \begin{tikzpicture}
    \onslide<2->{\node[Rect,align=left,font=\small,text width=5cm] (@t) {%
       \strut\textbf{Testing}\\[.125em]
-      {\onslide<3-|handout:2>{Complete, but unsound.}}\\
-      {\onslide<4-|handout:2>{\parbox{4.9cm}{\scriptsize\itshape We find definitely reachable states, but (generally) not all!\strut\endgraf}}}
+      {\onslide<3-|handout:\AnsHO>{Complete, but unsound.}}\\
+      {\onslide<4-|handout:\AnsHO>{\parbox{4.9cm}{\scriptsize\itshape We find definitely reachable states, but (generally) not all!\strut\endgraf}}}
    };}
    \onslide<5->{\node[Rect,align=left,font=\small,text width=5cm,right=5mm] (@fmc) at (@t.east) {%
       \strut\textbf{Finite Model Checking}\\[.125em]
-      {\onslide<6-|handout:2>{Complete and sound.}}\\
-      {\onslide<7-|handout:2>{\parbox{4.9cm}{\scriptsize\itshape
+      {\onslide<6-|handout:\AnsHO>{Complete and sound.}}\\
+      {\onslide<7-|handout:\AnsHO>{\parbox{4.9cm}{\scriptsize\itshape
        Explore \textit{all} states in a \textit{finite} model, but the model may wrongly represent reality.\strut
       \endgraf}}}
    };}
    \onslide<8->{
    \node[Rect,align=left,font=\small,text width=5cm,below=5mm] (@si) at (current bounding box.south) {%
       \strut\textbf{Static Analysis}\\[.125em]
-      {\onslide<9-|handout:2>{Sound, but incomplete.}}\\
-      {\onslide<10-|handout:2>{\parbox{4.9cm}{\scriptsize\itshape We find \textit{all} runtime states in an \textit{abstract} model, but may over-approximate.\strut\endgraf}}}
+      {\onslide<9-|handout:\AnsHO>{Sound, but incomplete.}}\\
+      {\onslide<10-|handout:\AnsHO>{\parbox{4.9cm}{\scriptsize\itshape We find \textit{all} runtime states in an \textit{abstract} model, but may over-approximate.\strut\endgraf}}}
    };}
 \end{tikzpicture}
 % doing nothing: neither sound nor complete :P
@@ -2064,9 +2068,9 @@ static int gcdBad(int a, int b) {
    \item<11-|handout:1-> What is more important? \onslide<12->{Depends on what you want!} \begin{itemize}
      \itemsep4pt
       \item<13-|handout:1-> \footnotesize Make sure the auto-pilot cannot steer directly down? \\[-1.5pt]
-      \onslide<14-|handout:2>{Soundness is key.}
+      \onslide<14-|handout:\AnsHO>{Soundness is key.}
       \item<14-|handout:1-> \footnotesize Need to show your website can be viewed?\\[-3pt]
-      \onslide<15-|handout:2>{You better want completeness.}
+      \onslide<15-|handout:\AnsHO>{You better want completeness.}
    \end{itemize}
 \end{itemize}
 \end{frame}
