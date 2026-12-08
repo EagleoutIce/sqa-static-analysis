@@ -956,7 +956,7 @@ int d = c - b; |\tikzmark{n@d1}|
 \end{multicols}\vspace{-4.5mm}
 
 \onslide<12->{\centerline{\small\enquote{%
-   \absexpr{\alpha(\{1, 2\}) = \IntCC12}, but \absexpr{\IntCC{-5}{42}} is sound as well (\absexpr{\{1, 2\} \subseteq \gamma(\IntCC{-5}{42})}), \textit{not} (e.g.) \absexpr{\IntCC11}!
+   We can abstract \(x \in \{1, 2\}\) with \absexpr{\IntCC12} \textcolor{gray}{(\absexpr{= \alpha(\{1, 2\})})} or \absexpr{\IntCC{-5}{42}}, but \textit{not} (e.g.) with \absexpr{\IntCC11}!
 }\rlap{\begin{tikzpicture}[overlay,remember picture]
    % died very early
    \onslide<13->{
@@ -966,7 +966,7 @@ int d = c - b; |\tikzmark{n@d1}|
          \usebox\EvaristeGalois\\[1.65pt]
          \textsb{Évariste Galois (1811--32)}\\%
          \color{gray}Public Domain\\
-         \color{lightgray}died in a duel
+         \color{lightgray}died in a duel for love
       };
    }
 \end{tikzpicture}}}}
@@ -979,9 +979,11 @@ int d = c - b; |\tikzmark{n@d1}|
    \item<3-> \absexpr{f^\sharp} is \textsb{sound} if it over-approximates \absexpr{f}:\quad
       \absexpr{\forall a \in A : f(\gamma(a)) \sqsubseteq_C \gamma(f^\sharp(a))}\\
       \onslide<4->{\textcolor{gray}{\footnotesize equivalently (for monotone \absexpr{f}, \absexpr{f^\sharp}):\quad \absexpr{\forall c \in C : \alpha(f(c)) \sqsubseteq_A f^\sharp(\alpha(c))}}}
-   \item<5-> The best (most precise) sound counterpart is \absexpr{f^\sharp = \alpha \circ f \circ \gamma}\quad\textcolor{gray}{\footnotesize(not always computable or cheap)}
-   \item<6-> Intervals: \absexpr{\IntCC ab \oplus \IntCC cd \asdef\eq \IntCC{a + c}{b + d}}\quad\textcolor{gray}{\footnotesize(sound, here even exact)}
-   \item<7-> Signs: \absexpr{\leq\!0 \oplus \geq\!0 \asdef\eq \top} is sound, \absexpr{\leq\!0 \oplus \geq\!0 \asdef\eq 0} is \textit{not}\onslide<8->{\quad\textcolor{gray}{\footnotesize(\(-1 + 2 = 1 \notin \gamma(0)\))}}
+   \item<5-> The best (most precise) sound counterpart is \absexpr{f^\sharp = \alpha \circ f \circ \gamma}\quad\textcolor{gray}{\footnotesize(not always computable)}
+   \item<6-> How would you define \absexpr{\IntCC ab \oplus \IntCC cd} for intervals?\\
+      \onslide<7-|handout:\AnsHO>{\absexpr{\IntCC ab \oplus \IntCC cd \asdef\eq \IntCC{a + c}{b + d}}\quad\textcolor{gray}{\footnotesize(sound, here even exact)}}
+   \item<8-> Is \absexpr{\leq\!0 \oplus \geq\!0 \asdef\eq 0} sound for signs?\\
+      \onslide<9-|handout:\AnsHO>{No, \absexpr{-1 + 2 = 1 \notin \gamma(0)}, so we need \absexpr{\leq\!0 \oplus \geq\!0 \asdef\eq \top}}
 \end{itemize}
 \begin{tikzpicture}[overlay,remember picture]
    \node[above right,gray,yshift=3.5mm,font=\tiny,text width=.9\paperwidth] at (current page.south west) {\citetitle{cousout2021principles}~\cite{cousout2021principles}, \citetitle{DBLP:journals/ftpl/Mine17}~\cite{DBLP:journals/ftpl/Mine17}};
@@ -991,7 +993,7 @@ int d = c - b; |\tikzmark{n@d1}|
 \begin{frame}{Happy Abstractions}
 \begin{itemize}
    \itemsep12pt
-   \item<2-> Suppose, you use the interval domain, what are your best abstractions of the values of each expression if \texttt{u} is an unknown (mathematical) integer?\vspace{-.5\baselineskip}
+   \item<2-> Suppose, you use the interval domain, what are your best abstractions if \texttt{u} is an unknown integer?\vspace{-.5\baselineskip}
    \begin{multicols}{2}
    \begin{itemize}
       \item<3-> \absexpr{\alpha(\text{\!\bjava{u}}) = \onslide<4-|handout:\AnsHO>{\IntCC{-\infty}{\infty}}}
@@ -1000,7 +1002,7 @@ int d = c - b; |\tikzmark{n@d1}|
       \item<3-> \absexpr{\alpha(\text{\!\bjava{sin(u)}}) = \onslide<7-|handout:\AnsHO>{\IntCC{-1}{1}}}
    \end{itemize}
    \end{multicols}
-   \item<8-> What is the concretization of \absexpr{\IntCC{-5}{5}} (over \absexpr{\Z})? What do we lose?\\
+   \item<8-> What is the concretization of \absexpr{\IntCC{-5}{5}}? What do we lose?\\
    \onslide<9-|handout:\AnsHO>{%
       \absexpr{\gamma(\IntCC{-5}{5}) = \Set{-5, -4, \ldots, 4, 5}}. We lose\ldots
       \begin{itemize}
@@ -1040,9 +1042,9 @@ int d = c - b; |\tikzmark{n@d1}|
          }; \draw[densely dotted,semithick] (@) -- ++(0.42,0)}}} \onslide<9->{iterate forever, \(\forall p \neq q \in \mathbb{N} : x_{p} \neq x_q\)}\hfill\textcolor{gray}{\footnotesize\absexpr{f : \N \to \N, f(x) = x + 1}}
       \end{itemize}
       \item<10-> If our function is monotonic, a least fixpoint \textit{exists}\textsuperscript{\cite{tarski1955lattice}} \tikzmarknode{tarski}{\strut}
-      \item<13-> For loops, we start at \(\bot\) and \enquote{go up} the lattice until nothing changes\,\textcolor{gray}{\footnotesize(Kleene iteration)}\\
-         \textcolor{gray}{\footnotesize This is guaranteed to terminate only if all ascending chains are finite.}
-      \item<14-> You may know fixpoints from \LaTeX{} (rerun until stable) or the \(\lambda\)-calculus
+      \item<13-> Analyzing, e.g. loops, we \enquote{go up} the lattice from \(\bot\) until we reach the least fixpoint\\
+         \textcolor{gray}{\footnotesize(Kleene iteration, only guaranteed to terminate if all ascending chains are finite)}
+      \item<14-> You may know fixpoints from tools like \LaTeX{} or the \(\lambda\)-calculus
    \end{itemize}
 \begin{tikzpicture}[overlay,remember picture]
    \node[above right,gray,yshift=3.5mm,font=\tiny,text width=.9\paperwidth] at (current page.south west) {\citetitle{tarski1955lattice}~\cite{tarski1955lattice}, \citetitle{kleene1952introduction}~\cite{kleene1952introduction}, \citetitle{cousout2021principles}~\cite[165]{cousout2021principles}};
@@ -1369,7 +1371,7 @@ int |\tikzmarknode{bsem-var-x}{\strut}|x |\tikzmarknode{bsem-assign}{\strut}|= |
 \end{tikzpicture}
 \begin{tikzpicture}[overlay,remember picture]
    \onslide<3->{%
-      \node[right=4.5cm] (long@i1) at (long@i1) {\AbstractInfo{x_0 \in \IntCC00 }};
+      \node[right=3.4cm] (long@i1) at (long@i1) {\AbstractInfo{x_0 \in \IntCC00 }};
    }%
    \onslide<4->{%
       \node[above right,yshift=-1.5pt] (long@i2a) at (long@i2-|long@i1.west) {\AbstractInfo{\only<7-8,11-15|handout:0>{\boldmath}\text{\textcolor{gray}{\scriptsize[pre]}~}x_1 \in \only<-7|handout:0>{\IntCC00}\only<8-10|handout:0>{\IntCC01\quad (\IntCC00 \sqcup \IntCC11)}\only<11->{\IntCC02\quad (\IntCC01 \sqcup \IntCC12)}}};
@@ -1389,7 +1391,7 @@ int |\tikzmarknode{bsem-var-x}{\strut}|x |\tikzmarknode{bsem-assign}{\strut}|= |
       \node[right] (long@i4) at (long@i4-|long@i1.west) {\AbstractInfo{\text{\textcolor{gray}{\scriptsize[post]}~}x_4 \in \only<-16|handout:0>{\IntCO{999999}{\infty} \quad (\IntCO{0}{\infty} \cap \IntCO{999999}{\infty})}\only<17-|handout:1>{\IntCC{999999}{999999} \quad (\IntCC{0}{999999} \cap \IntCO{999999}{\infty})}}};
    }
    \onslide<17-|handout:1>{%
-      \node[below right,yshift=-1.5mm,font=\footnotesize,gray,align=left] at (long@i4.south west) {Narrowing (\absexpr{\Delta}) re-iterates downwards: \absexpr{x_1 \in \IntCO{0}{\infty} \mathbin{\Delta} (\IntCC00 \sqcup \IntCC{1}{999999}) = \IntCC{0}{999999}}};
+      \node[below right,yshift=-.5mm,font=\footnotesize,gray,align=left] at (long@i4.south west) {Narrowing (\absexpr{\Delta}) re-iterates downwards:\\\absexpr{x_1 \in \IntCO{0}{\infty} \mathbin{\Delta} (\IntCC00 \sqcup \IntCC{1}{999999}) = \IntCC{0}{999999}}};
    }
 \end{tikzpicture}
 \end{onlyenv}
@@ -1397,7 +1399,7 @@ int |\tikzmarknode{bsem-var-x}{\strut}|x |\tikzmarknode{bsem-assign}{\strut}|= |
 \begin{itemize}
    \itemsep6.5pt
    \item<13-> Fixpoint iteration can be \textit{very} expensive, and may not stabilize % e.g. with recursion on an infinite lattice
-   \item<14-> \textit{Widening}~(\absexpr{\widen}) is crucial, computing an upper bound\\\textcolor{gray}{(Needed for infinite ascending chains, helps with long finite ones too!)}
+   \item<14-> \textit{Widening}~(\absexpr{\widen}) is crucial, computing an upper bound\\\textcolor{gray}{(We need widening for infinite ascending chains, but it also helps with long ones!)}
 \end{itemize}
    % Comment on narrowing and widening
    % 393
@@ -1652,8 +1654,8 @@ public static void main(String[] args) {
       \item<3-> But they often know something about each other!\\
          \onslide<4->{\textcolor{gray}{\footnotesize Intervals \(\times\) Parity:\quad \absexpr{(\IntCC13, \text{even})} can only mean \absexpr{x = 2}, so we can refine it to \absexpr{(\IntCC22, \text{even})}}}\\
          \onslide<5->{\textcolor{gray}{\footnotesize Table shape:\quad if we know exactly the names \absexpr{\Set{\texttt{id}, \texttt{name}, \texttt{score}}}, the number of columns must be \absexpr{\IntCC33}}}
-      \item<6-> A \textsb{reduction} \absexpr{\rho : D_1 \times D_2 \to D_1 \times D_2} refines both components without losing concrete states\\
-         \onslide<7->{\textcolor{gray}{\footnotesize \absexpr{\gamma(\rho(d)) = \gamma(d)} and \absexpr{\rho(d) \sqsubseteq d}}}
+      \item<6-> A \textsb{reduction} \absexpr{\rho} refines both components without losing concrete states\\
+         \onslide<7->{\textcolor{gray}{\footnotesize \absexpr{\rho : D_1 \times D_2 \to D_1 \times D_2} with \absexpr{\gamma(\rho(d)) = \gamma(d)} and \absexpr{\rho(d) \sqsubseteq d}}}
       \item<8-> The \textsb{reduced product} applies \absexpr{\rho} after each step\quad\textcolor{gray}{\footnotesize(more precision, more cost)}
    \end{itemize}
    \begin{tikzpicture}[overlay,remember picture]
@@ -1672,7 +1674,7 @@ public static void main(String[] args) {
          \color{gray}combine abstract domains\,\textsuperscript{\cite[149]{DBLP:journals/ftpl/Mine17}}
       \item Galois connections (offer so much more)\\
          \color{gray}define the relationship between concrete and abstract domains\,\textsuperscript{\cite[110]{cousout2021principles}}
-      \item Narrowing (dual to widening)\\
+      \item Corresponding to widening, narrowing\\
       \color{gray}refines approximations\,\textsuperscript{\cite[395]{cousout2021principles}}
       \item Function calls\\
       \color{gray}require special handling\,\textsuperscript{\cite{DBLP:journals/iandc/MidtgaardJ12}}
@@ -1717,13 +1719,13 @@ public static void main(String[] args) {
 \begin{columns}[T,onlytextwidth]
 \column{.31\textwidth}
 \GHead{Properties}
-\GItem{\draw[gray,rounded corners=1pt] (0,1) rectangle (10,9); \fill[red!35] (5,5) ellipse (3 and 2.4); \foreach \p in {(3.5,4.5),(5.5,6),(6,4)} \fill[red] \p circle[radius=.45]; \foreach \p in {(1.5,2.5),(8.5,7.5),(8.6,2.4),(1.4,7.4)} \fill[gray] \p circle[radius=.45];}
+\GItem{\draw[gray,rounded corners=1pt] (0,1) rectangle (10,9); \fill[red!20] (5,5) ellipse (3 and 2.4); \foreach \p in {(3.5,4.5),(5.5,6),(6,4)} \fill[red] \p circle[radius=.45]; \foreach \p in {(1.5,2.5),(8.5,7.5),(8.6,2.4),(1.4,7.4)} \fill[gray] \p circle[radius=.45];}
    {Property}{set of states/traces that satisfy it, e.g., the even numbers \absexpr{\subseteq \Z}}
-\GItem{\draw[fill=red!10,draw=red!60] (5,5) ellipse (4.8 and 3.8); \draw[fill=red!35,draw=red!80] (4,4.5) ellipse (2.2 and 1.8); \node[font=\tiny] at (4,4.5) {\(P_1\)}; \node[font=\tiny] at (7.3,6.5) {\(P_2\)};}
+\GItem{\draw[fill=red!20,draw=red] (5,5) ellipse (4.8 and 3.8); \draw[fill=red!20,draw=red] (4,4.5) ellipse (2.2 and 1.8); \node[font=\tiny] at (4,4.5) {\(P_1\)}; \node[font=\tiny] at (7.3,6.5) {\(P_2\)};}
    {Stronger/Weaker}{\absexpr{P_1 \subseteq P_2}: \absexpr{P_1} is stronger, i.e., more precise}
 \GItem{\foreach \y/\c in {2/-1,5/1,8/-.5} \draw[gray] plot[smooth] coordinates {(0,\y) (3,\y+1.2*\c) (6,\y-\c) (10,\y+.5*\c)};}
    {Collecting Semantics}{all possible executions, the strongest property (usually not computable)}
-\GItem{\fill[red!25] (0,.5) rectangle (10,9.5); \foreach \y/\c in {2.5/-1,5/1,7.5/-.5} \draw[gray] plot[smooth] coordinates {(0,\y) (3,\y+1.2*\c) (6,\y-\c) (10,\y+.5*\c)};}
+\GItem{\fill[red!20] (0,.5) rectangle (10,9.5); \foreach \y/\c in {2.5/-1,5/1,7.5/-.5} \draw[gray] plot[smooth] coordinates {(0,\y) (3,\y+1.2*\c) (6,\y-\c) (10,\y+.5*\c)};}
    {Soundness}{includes all concrete behavior, imprecision causes \textit{false positives}}
 \column{.31\textwidth}
 \GHead{Orders}
@@ -1745,12 +1747,12 @@ public static void main(String[] args) {
    \node[GDot] at (l11) {}; \node[right=.5mm] at (l11) {\(a\)};
    \node[GDot] at (l02) {}; \node[left=.5mm] at (l02) {\(b\)};
    \node[GDot,red] at (l12) {}; \node[left=.5mm,red] at (l12) {\(a \sqcup b\)};
-   \node[GDot,blue!70!black] at (l01) {}; \node[left=.5mm,blue!70!black] at (l01) {\(a \sqcap b\)};
+   \node[GDot,red] at (l01) {}; \node[left=.5mm,red] at (l01) {\(a \sqcap b\)};
    \node[above=.5mm] at (l22) {\(\top\)};
    \node[below=.5mm] at (l00) {\(\bot\)};
 \end{tikzpicture}}\vspace{3mm}
-\GDef{\textcolor{red}{Join \absexpr{\sqcup}}}{least upper bound, combines information (e.g., after an \bjava{if})}
-\GDef{\textcolor{blue!70!black}{Meet \absexpr{\sqcap}}}{greatest lower bound, refines information (e.g., by a condition)}
+\GDef{Join \absexpr{\sqcup}}{least upper bound, combines information (e.g., after an \bjava{if})}
+\GDef{Meet \absexpr{\sqcap}}{greatest lower bound, refines information (e.g., by a condition)}
 \GDef{\absexpr{\bot} / \absexpr{\top}}{least/greatest element, \enquote{unreachable}/\enquote{no information}}
 \GDef{Complete Lattice}{poset in which every subset has a \absexpr{\sqcup} and a \absexpr{\sqcap}}
 \end{minipage}
@@ -1764,12 +1766,12 @@ public static void main(String[] args) {
 \GHead{Domains}
 \GItem{\foreach \p in {(2,3),(3.5,6.5),(5,4),(6.5,7.5),(7.5,3),(4,8.5),(8.5,6)} \fill[gray] \p circle[radius=.55];}
    {Concrete Domain}{the ground truth \absexpr{(C, \sqsubseteq_C)}, e.g., \absexpr{\P(\Z)}}
-\GItem{\fill[red!25,draw=red!70] (1.2,2.2) rectangle (9.3,9.3); \foreach \p in {(2,3),(3.5,6.5),(5,4),(6.5,7.5),(7.5,3),(4,8.5),(8.5,6)} \fill[gray] \p circle[radius=.55];}
+\GItem{\fill[red!20,draw=red] (1.2,2.2) rectangle (9.3,9.3); \foreach \p in {(2,3),(3.5,6.5),(5,4),(6.5,7.5),(7.5,3),(4,8.5),(8.5,6)} \fill[gray] \p circle[radius=.55];}
    {Abstract Domain}{the lattice \absexpr{(A, \sqsubseteq_A)} we compute with, e.g., intervals}
-\GItem{\node[draw,gray,rounded corners=1pt,font=\tiny,minimum size=3.6mm,inner sep=0pt,text=black] (c) at (1.8,5) {\(C\)}; \node[draw,red!70,rounded corners=1pt,font=\tiny,minimum size=3.6mm,inner sep=0pt,text=black] (a) at (8.2,5) {\(A\)};
+\GItem{\node[draw,gray,rounded corners=1pt,font=\tiny,minimum size=3.6mm,inner sep=0pt,text=black] (c) at (1.8,5) {\(C\)}; \node[draw,red,rounded corners=1pt,font=\tiny,minimum size=3.6mm,inner sep=0pt,text=black] (a) at (8.2,5) {\(A\)};
    \draw[GArr] (c.north east) to[bend left=35] node[above,font=\tiny,inner sep=.5pt] {\(\alpha\)} (a.north west); \draw[GArr] (a.south west) to[bend left=35] node[below,font=\tiny,inner sep=.5pt] {\(\gamma\)} (c.south east);}
    {Galois Connection}{\absexpr{\alpha} abstracts, \absexpr{\gamma} concretizes, \absexpr{\alpha(c) \sqsubseteq_A a \iff c \sqsubseteq_C \gamma(a)}}
-\GItem{\node[draw,red!70,rounded corners=1pt,font=\tiny,minimum size=3.4mm,inner sep=0pt,text=black] at (2,5) {\(D_1\)}; \node[font=\tiny] at (5,5) {\(\times\)}; \node[draw,red!70,rounded corners=1pt,font=\tiny,minimum size=3.4mm,inner sep=0pt,text=black] at (8,5) {\(D_2\)};}
+\GItem{\node[draw,red,rounded corners=1pt,font=\tiny,minimum size=3.4mm,inner sep=0pt,text=black] at (2,5) {\(D_1\)}; \node[font=\tiny] at (5,5) {\(\times\)}; \node[draw,red,rounded corners=1pt,font=\tiny,minimum size=3.4mm,inner sep=0pt,text=black] at (8,5) {\(D_2\)};}
    {(Reduced) Product}{domains side by side (that may refine each other)}
 \column{.31\textwidth}
 \GHead{Semantics}
@@ -1777,8 +1779,8 @@ public static void main(String[] args) {
    {Environment}{\absexpr{\Environments = \Variables \to \NumericDomain}, maps variables to values}
 \GItem{\node[GDot,gray] (a) at (1.5,5) {}; \node[GDot,gray] (b) at (8.5,5) {}; \draw[GArr] (a) -- node[above,font=\tiny] {\(\llbracket\cdot\rrbracket\)} (b);}
    {Concrete Semantics}{what a program does, e.g., \absexpr{\EvaluateExpr{expr}\Environment}}
-\GItem{\node[draw,red!70,fill=red!25,minimum size=2.6mm,inner sep=0pt] (a) at (1.5,5) {}; \node[draw,red!70,fill=red!25,minimum size=2.6mm,inner sep=0pt] (b) at (8.5,5) {}; \draw[GArr] (a) -- node[above,font=\tiny] {\(\llbracket\cdot\rrbracket^\sharp\)} (b);}
-   {Abstract Semantics}{the same over an abstract domain (e.g., with \absexpr{\oplus}), must be sound}
+\GItem{\node[draw,red,fill=red!20,minimum size=2.6mm,inner sep=0pt] (a) at (1.5,5) {}; \node[draw,red,fill=red!20,minimum size=2.6mm,inner sep=0pt] (b) at (8.5,5) {}; \draw[GArr] (a) -- node[above,font=\tiny] {\(\llbracket\cdot\rrbracket^\sharp\)} (b);}
+   {Abstract Semantics}{evaluates on abstract values, e.g., with \absexpr{\oplus} for \(+\) (must be sound)}
 \column{.31\textwidth}
 \GHead{Fixpoints}
 \GItem{\node[GDot,red] (x) at (5,3) {}; \draw[GArr] (x) to[out=140,in=40,looseness=18] (x); \node[font=\tiny,below] at (x.south) {\(x = f(x)\)};}
