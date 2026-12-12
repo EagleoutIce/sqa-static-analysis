@@ -281,3 +281,7 @@ TSWLatexianTemp*
 
 # Makeindex log files
 *.lpz
+
+# recorded qr codes (fancyqr)
+*.fqr
+*-fqr-*

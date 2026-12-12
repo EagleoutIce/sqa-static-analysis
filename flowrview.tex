@@ -451,6 +451,10 @@
    \node[br,right=\XShift] (@) at (@.east) {};
    \node (linter) at (@) {\usebox\Linter};
 }
+\MakeSBwTikz{BoxTaint}{%
+   \node[br,right=\XShift] (@) at (@.east) {};
+   \node[darkgray] (taint) at (@) {\resizebox*!{1cm}{\faTint}};
+}
 \MakeSBwTikz{BoxPlugins}{%
    \node[br,right=\XShift] (@) at (@.east) {};
    \node (pd) at (@) {\usebox\ProjectDiscovery};
@@ -477,6 +481,8 @@
    DS/.style={rounded corners=2pt,fill=white,drop shadow={shadow xshift=.33ex,shadow yshift=-.33ex,opacity=.25,fill=gray},draw=gray,text width=7cm,thick,align=left},
    Rect/.append style={DS,execute at begin node=\strut, execute at end node=\strut,text width=,align=center},
    DataRect/.style={Rect,fill=lightgray!20,rounded corners=10pt},result/.style={font=\bfseries\Large},
+   sub/.style={font=\scriptsize,gray,execute at begin node=\strut},
+   stack/.style={copy shadow={shadow xshift=.8mm,shadow yshift=-.8mm,draw=gray,fill=white,opacity=1}}, % several of them
    Frame/.style={draw=gray!60,dashed,rounded corners=2pt,inner sep=1mm},
 ]
    \node[Rect] (df) at (0,0) {\usebox\BoxDataflowCore\\Dataflow Analysis};
@@ -486,7 +492,7 @@
       \draw[Link] (data@nast.east) -- ++(.42*\xsep,0) |- (df.west);
       \node[Rect,above left,xshift=-\xsep,yshift=\ysep] (engine@r) at(data@nast.west) {\scalebox{0.5}{\usebox\BoxREngineParseNormalize}\\R-Shell};
       \draw[Link] (engine@r.east) -- ++(.33*\xsep,0) |- (data@nast);
-      \node[Rect,below left,xshift=-\xsep,yshift=-\ysep] (engine@ts) at(data@nast.west) {\scalebox{0.5}{\usebox\BoxTsEngineParseNormalize}\\Tree-sitter};
+      \node[Rect,stack,below left,xshift=-\xsep,yshift=-\ysep] (engine@ts) at(data@nast.west) {\scalebox{0.5}{\usebox\BoxTsEngineParseNormalize}\\Tree-sitter\\[-1.5mm]{\scriptsize\color{gray}incremental}};
       \draw[Link] (engine@ts.east) -- ++(.33*\xsep,0) |- (data@nast);
       \node[draw,left,xshift=-.482*\xsep,shape=diamond,fill=white,rounded corners=1pt,scale=.6, inner ysep=4pt, shape aspect=.3] at(data@nast.west) {};
       \node[below,font=\small] (label@engines) at(engine@ts.south) {\enquote{Engines}};
@@ -497,11 +503,13 @@
       \draw[Link] ([xshift=.33mm]data@nast.280) coordinate (@) -- (nast-deco.80-|@);
       \node[DataRect,text width=1.9cm,right=\xsep] (data@dfi) at (df.east) {\;Dataflow\;\\\;Info\;};
       \draw[Link] (df.east) -- (data@dfi);
-      \node[Rect,above=\ysep] (cf) at(df.north) {\usebox\BoxControlFlowCore\\Controlfl. Analysis};
+      \node[Rect,above=2.25*\ysep] (cf) at(df.north) {\usebox\BoxControlFlowCore\\Controlfl. Analysis};
       \draw[Link] (data@nast.east) -- ++(0.42*\xsep,0) |- (cf);
-      \draw[Link] ([xshift=-4.5mm]data@dfi.north) |- ([yshift=3.5mm]cf.south east) node[below right,font=\footnotesize,gray,xshift=-1.1pt] {(enrich)};
+      \draw[Link] ([xshift=-4mm]cf.south) to[bend right] ([xshift=-4mm]df.north);
+      \draw[Link] ([xshift=4mm]df.north) to[bend right] ([xshift=4mm]cf.south);
       \node[DataRect,text width=1.9cm] (data@cfi) at (cf.east-|data@dfi.north) {\;Controlflow\;\\\;Info\;};
       \draw[Link] (cf.east) -- (data@cfi);
+      \draw[Link,gray] (data@dfi) -- (data@cfi);
    \pgfonlayer{background}
       \coordinate (@) at (cf.north);
       \draw[Link,-,very thick,draw=red,fill=red!5,rounded corners=6.5pt] ([yshift=1.5mm,xshift=-1.5mm]engines.north west|-@) coordinate (@start) -- ([yshift=1.5mm,xshift=4mm]engines.north east|-@) coordinate[midway] (@core-l)
@@ -515,12 +523,12 @@
    \endpgfonlayer
    
       \node[below=1.25mm,red,font=\bfseries] (label@flowr-core) at (@core-l) {\enquote{flowR Core}};
-      \node[Rect,below right,xshift=\xsep,text width=2.55cm] (slicing) at (data@dfi.north east) {\scalebox{.5}{\usebox\BoxSlice}\\Slicing};
+      \node[Rect,below right,xshift=\xsep,text width=2.55cm] (slicing) at (data@dfi.north east) {\scalebox{.5}{\usebox\BoxSlice}\\Slicing\\[-1.5mm]{\scriptsize\color{gray}forward \(\cdot\) backward}};
       \draw[Link] (data@dfi.east) -- (slicing.west|-data@dfi.east);
       \node[below,xshift=-0.5*\xsep,yshift=-\ysep,DataRect,text width=2.2cm] (data@slice-in) at(slicing.south west) {Criterion,\\\;Direction,~\ldots\;};
       \draw[Link] ([xshift=-.5*\xsep]data@slice-in) |- ([yshift=4.25mm]slicing.south west);
       \pgfinterruptboundingbox
-      \draw[gray,Link,{Circle[scale=.65]}-] (data@slice-in.south) to[bend right=30] ++(4mm,-2mm) node[right,gray,align=left,font=\footnotesize] {For brevity, we omit other requests};
+      \draw[gray,Link,{Circle[scale=.65]}-] (data@slice-in.south) to[bend right=30] ++(4mm,-2mm) node[right,gray,align=left,font=\footnotesize] {For brevity, we omit other inputs};
       \endpgfinterruptboundingbox
       \node[DataRect,right=\xsep,text width=1.5cm] (data@slice-out) at(slicing.east) {Sliced\\Program};
       \draw[Link] (slicing.east) -- (data@slice-out);
@@ -530,7 +538,7 @@
       \draw[Link,dashed] (data@nast) -- ([yshift=3.5mm]data@nast|-cf.north) coordinate (@)
             -| ([xshift=-.5*\xsep]data@all.west) -- (data@all);
       ;
-      \node[Rect,left] (query) at(data@all.east-|slicing.east) {\scalebox{.5}{\usebox\BoxQuery}\\Query~API};
+      \node[Rect,stack,left] (query) at(data@all.east-|slicing.east) {\scalebox{.5}{\usebox\BoxQuery}\\Query~API};
       \draw[Link] (data@all) -- (query.west);
       \node[DataRect,right=\xsep,text width=1.5cm] (data@query-out) at(query.east) {Query\\Results};
       \draw[Link] (query.east) -- (data@query-out);
@@ -542,17 +550,18 @@
       \node[DataRect,text width=1.5cm] (data@linter-results) at (query.south|-linter.east) {Linter\\Results};
       \draw[Link] (linter.west) -- (data@linter-results);
       \draw[Link] (data@linter-results.west) -- ++(-\xsep,0) node[left,font=\small,gray] {\ldots};
-      \node[Rect,above=\ysep,text width=2.55cm] (fp-engine) at(query.north-|slicing.north) {\scalebox{.5}{\usebox\BoxSemanticVisitor}\\[-1pt]
-         ~\raisebox{1pt}{Fixpoint Solver}~\null%
-      };
-      \node[above=1mm,inner sep=0pt,gray,font=\scriptsize] at(fp-engine.south) {semantic visitor};
+      \node[Rect,above=\ysep] (taint) at(data@query-out.north) {\scalebox{.5}{\usebox\BoxTaint}\\Tainting};
+      \node[DataRect,text width=1.5cm] (data@taint-out) at(query.south|-taint) {Taint\\Findings};
+      \draw[Link] (taint) -- (data@taint-out);
+      \node[Rect,above=\ysep,text width=2.55cm] (fp-engine) at(taint.north-|slicing.north) {\scalebox{.5}{\usebox\BoxSemanticVisitor}\\Fixpoint Solver\\[-1.5mm]{\scriptsize\color{gray}semantic visitor}};
       \draw[Link] (data@all.east) -- ++(.33*\xsep,0) coordinate (@) -- (fp-engine.south-|@);
       \node[above,xshift=-0.5*\xsep,yshift=\ysep,DataRect,text width=2.2cm] (data@fp-in) at(fp-engine.north west) {Abstract\\Domains};
       \draw[Link] ([xshift=-.5*\xsep]data@fp-in) |- ([yshift=-4.25mm]fp-engine.north west);
       \node[DataRect,text width=1.5cm] (data@fp-results) at (fp-engine.east-|data@query-out.north) {Abstract\\Values};
-      \draw[Link] (fp-engine.east) -- (data@fp-results); 
+      \draw[Link] (fp-engine.east) -- (data@fp-results);
+      \draw[Link] (data@fp-results) -- (taint);
       \foreach \angle in {205,225,...,275} {
-         \draw[Link,-,dotted, path fading=west,transform canvas={rotate around={(-180+\angle:(data@fp-results.\angle))}}] (data@fp-results.\angle) -- ++(180:6mm);
+         \draw[Link,-,dotted,gray,transform canvas={rotate around={(-180+\angle:(data@fp-results.\angle))}}] (data@fp-results.\angle) -- ++(180:6mm);
       }
       \node[DataRect,above=\ysep,text width=1.5cm] (data@types) at(data@fp-results|-fp-engine.north) {Type\\Info};
       \draw[Link] ([xshift=-3mm]fp-engine.north east) |- (data@types) coordinate[pos=.75] (@datatypes-anchor);
@@ -560,7 +569,7 @@
    % Start of inputs
    %
    \pgfonlayer{very-background}
-      \draw[Link,-,very thick,rounded corners=6.5pt,fill=gray!2,draw=gray] ([xshift=-5mm,yshift=6mm]current bounding box.south west) coordinate (@)
+      \draw[Link,-,very thick,rounded corners=6.5pt,fill=gray!2,draw=gray] ([xshift=-5mm,yshift=6mm]current bounding box.south west) coordinate (@) coordinate (@frame)
          -- ([yshift=-4mm]current bounding box.north west)
          -| ([xshift=-7.5mm,yshift=-4mm]current bounding box.north east)
          |- ([xshift=5mm]@) -- cycle;
@@ -579,7 +588,7 @@
       \node[left=\xsep+2mm,align=center] (data@input-project) at (@) {\usebox\CodeFile\\Project};
       \draw[Link] ([xshift=1.5mm]data@input-project.east) -- (@l|-@);
       \draw[Link] (@r|-@) -- (engines.west|-@);
-      \node[Rect,right] (plugins) at([yshift=1.68cm]engine@r.west|-@c) {\scalebox{.5}{\usebox\BoxPlugins}\\Plugins};
+      \node[Rect,right] (plugins) at([yshift=2.1cm]engine@r.west|-@c) {\scalebox{.5}{\usebox\BoxPlugins}\\Plugins};
       \draw[Link,-,thick,gray] (@c) |- ([xshift=2pt]plugins.west);
    % also link to flowR core
    \pgfonlayer{very-background}
@@ -593,7 +602,7 @@
       \draw[Link] ([yshift=1mm]plugins.east) coordinate (@) -- (data@project-ctx.west|-@);
       \draw[Link,Kite-] ([yshift=-1mm]plugins.east) coordinate (@) -- (data@project-ctx.west|-@);
       \foreach \angle/\len in {195/6,230/3,270/3,310/3,-15/6} {
-         \draw[Link,-,dotted, path fading=west,transform canvas={rotate around={(-180+\angle:(data@project-ctx.\angle))}}] (data@project-ctx.\angle) -- ++(180:\len mm);
+         \draw[Link,-,dotted,gray,transform canvas={rotate around={(-180+\angle:(data@project-ctx.\angle))}}] (data@project-ctx.\angle) -- ++(180:\len mm);
       }
       \draw[Link] ([yshift=1mm]data@project-ctx.east) -| ([yshift=1.5mm,xshift=1mm-1mm]data@cfi.north|-cf.north);
       \draw[Link,Kite-] ([yshift=-1mm]data@project-ctx.east) -| ([yshift=1.5mm,xshift=-1mm-1mm]data@cfi.north|-cf.north);
@@ -604,14 +613,16 @@
       \draw[Link,-,thick,gray,densely dotted] (data@project-ctx) -- (data@project-ctx-inspect);
       \node[align=center,xshift=1pt,yshift=-2mm] (data@config-in) at(data@input-project.north|-label@flowr-core) {\usebox\SingleCodeFile\\Config};
       \draw[Link] (data@config-in.east) -- (project-api@left-outer|-data@config-in.east);
-      \node[DataRect,text width=1.25cm,yshift=3mm,xshift=8mm] (data@plugins-in) at (data@config-in.north|-plugins.west) {Plugin\\Defs.};
-      \draw[Link] (data@plugins-in.east) -- (plugins.west|-data@plugins-in.east);
+      \node[DataRect,text width=1.25cm] (data@plugins-in) at ([xshift=1.25cm]plugins.north|-data@project-ctx-inspect) {Plugin\\Defs.};
+      \draw[Link] (data@plugins-in) -- (data@plugins-in|-plugins.north);
+      \node[align=center] (data@sigdb-in) at(data@config-in|-plugins.north) {\resizebox*!{1cm}{\faDatabase}\\Signature DB\\[-1mm]{\scriptsize\color{gray}\(\approx\)\,165k versions}};
+      \draw[Link] (data@sigdb-in.east|-plugins.170) -- (plugins.170);
       \pgfinterruptboundingbox
       \draw[gray,Link,{Circle[scale=.65]}-] ([yshift=-1pt]@datatypes-anchor) to[out=90,in=0] ++(-3.5mm,8.5mm) node[left,gray,align=left,font=\footnotesize] {Most of these edges are \enquote{on demand}!};
       \endpgfinterruptboundingbox
       \node[below left=1pt] at(query.north east) {\textbf{\large*}};
-      \node[below right,yshift=0.5mm] at(current bounding box.south west-|data@plugins-in.south east) {\textbf{\large*}~Many Queries: Clusters, Dependencies, Call-Contexts, Code Search,~\ldots
-      };
+      \node[below right=.5mm,align=left,font=\small] at(engines.west|-@frame) {\textbf{\large*}~39 queries (clusters, dependencies, code search,~\ldots), 50 linting rules\\
+         \phantom{\textbf{\large*}}~Built on flowR: VS~Code/Positron, R package, RStudio addin,~\ldots};
 \foreach \shift/\from/\a/\names in {
    % dont print me :P
    0/40/engine@ts/{Julian Schubert},%

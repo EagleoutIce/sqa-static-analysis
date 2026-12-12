@@ -24,7 +24,7 @@
 \usepackage{csquotes}
 \usepackage{relsize}
 \usepackage{simplebnf}
-\usepackage{fancyqr}
+\usepackage{../fancyqr/fancyqr}
 \usepackage{tabularx,array,makecell,booktabs}
 \usepackage{../abstract-interpretation-ltx/absint}
 \makeatletter
@@ -50,7 +50,7 @@
 \tikzset{bottom note/.style={font=\tiny,color=gray}}
 \usepackage{../slide-template-uulm/fancybeamer} % use the fancy beamer package
 \usepackage{../slide-template-uulm/fancyuulm}
-\setpaths{{../slide-template-uulm/}{../slide-template-uulm/logos/}{../slide-template-uulm/empty-slides/}{../xlistings/}}
+\setpaths{{../slide-template-uulm/}{../slide-template-uulm/logos/}{../slide-template-uulm/empty-slides/}{../xlistings/}{../fancyqr/}}
 
 \usepackage{../code-animation/code-animation}
 \def\ca@Strut{\vphantom{\ttfamily\strut}}
@@ -60,9 +60,9 @@
    \immediate\write\@auxout{\string\gdef\string\NumberOfToolRows{\the\value{NumberOfToolRows}}}
 }
 \def\LeftArrow{\text{\BeginAccSupp{method=escape,ActualText={<-}}\(\leftarrow\)\EndAccSupp{}}}
-\def\RightArrow{\text{\BeginAccSupp{method=escape,ActualText={<-}}\(\rightarrow\)\EndAccSupp{}}}
+\def\RightArrow{\text{\BeginAccSupp{method=escape,ActualText={->}}\(\rightarrow\)\EndAccSupp{}}}
 \def\DoubleLeftArrow{\text{\BeginAccSupp{method=escape,ActualText={<<-}}\(\twoheadleftarrow\)\EndAccSupp{}}}
-\def\DoubleRightArrow{\text{\BeginAccSupp{method=escape,ActualText={<<-}}\(\twoheadrightarrow\)\EndAccSupp{}}}
+\def\DoubleRightArrow{\text{\BeginAccSupp{method=escape,ActualText={->>}}\(\twoheadrightarrow\)\EndAccSupp{}}}
 
 \usepackage[fakeminted,print]{../xlistings/xlistings}
 \usepackage{multirow}
@@ -130,6 +130,7 @@
 
 \section{A Small Recap}
 \tikzset{
+   o/.style={outer sep=0pt,inner sep=0pt},
    RectRounding/.style={rounded corners=3pt},
    RawRect/.style={
       draw=black,
@@ -560,7 +561,7 @@
    \frametitle<2->{\strut\textcolor{gray}{What we want\ldots~}Tools}%
    \centering\kern1.345em
    \begin{uncoverenv}<3->
-   \begin{tikzpicture}[o/.style={outer sep=0pt,inner sep=0pt},line cap=round,Rect/.style={draw,rectangle,rounded corners=3pt,inner sep=4pt,outer sep=1mm},draw=gray,every path/.append style={thick}]
+   \begin{tikzpicture}[line cap=round,Rect/.style={draw,rectangle,rounded corners=3pt,inner sep=4pt,outer sep=1mm},draw=gray,every path/.append style={thick}]
       \node[o] (@) at (0,0) {\usebox\CodeFile};
       \pgfonlayer{background}
       \scope[transparency group,opacity=.4]
@@ -925,10 +926,62 @@
 \end{lrbox}
 
 
+% Shared figure: input -> perspectives -> theory -> communicate/use
+\tikzset{
+   irrelevant/.style={uc-#1/.style={opacity=.2}}, % dim perspective #1
+}
+% links from perspectives to theories, as <perspective>/<theory>/<style>
+\def\TheoryLinks#1{\scope[gray,line cap=round]
+   \foreach \i/\r/\s in {#1} {
+      \draw[\s] ([yshift={\r>2 ? -1pt : 1.5pt}]@uc-\i.east) -- ([yshift=5.5mm-8mm*\r]@techn.north west);
+   }
+\endscope}
+\def\TextSearchLinks{\TheoryLinks{1/1/,2/1/,3/1/densely dotted}}
+\def\OtherLinks{\TheoryLinks{1/2/,2/2/,4/2/,2/3/,3/3/,5/3/,2/4/,3/4/}}
+\def\UseWindow{%
+   \node[right=7.5mm] (@use) at([yshift=-3mm]@techn.east|-@uc-3) {\resizebox*!{2.85cm}{\usebox\UiBox}};
+   \scope[transparency group,opacity=.5,line cap=round,line width=.5pt]
+      \foreach \r/\x/\tx/\ty in {1/-6.5/1.5/-6.35,2/-18.5/7.15/-1.35,3/-6.25/26.15/-9.35,4/-2.5/26.15/-9.35} {
+         \draw[-Kite,gray] ([shift={(\x mm,5.5mm-8mm*\r)}]@techn.north east) to[out=0,in=180] ([shift={(\tx mm,\ty mm)}]@use.west);
+      }
+   \endscope
+}
+\def\Perspectives{%
+   \node[o] (@code-file) {\usebox\CodeFile};
+   \node[above=2.5mm,xshift=1.15mm,gray] at(@code-file.north) {\textsb{Input}};
+   \pgfonlayer{background}
+      \scope[transparency group,opacity=.4]
+         \foreach \r in {-30,-12} {
+            \node[o,rotate around={\r:(@code-file.south east)},anchor=south east] at(@code-file.south east) {\usebox\CodeFile};
+         }
+      \endscope
+   \endpgfonlayer
+   % program spectra, hardware, contexts, ...
+   \foreach[count=\i] \usecase in {\raisebox{1pt}{Textual},Syntactical,Semantical,Historical,Annotated,{\raisebox{-3pt}{Metadata,~\ldots}}} {
+      \pgfmathsetmacro\rot{-24*\i+66}
+      \path ([xshift=.5mm]@code-file.east) -- ++(\rot+10:1mm) coordinate (@a);
+      \fill[opacity=.18,gray] (@a) -- ++(\rot:1.5cm) arc (\rot:\rot+20:1.5cm) -- cycle;
+      \draw[thick,gray] (@a)++(\rot:1.5cm) arc (\rot:\rot+20:1.5cm);
+      \path (@a) -- ++(1.05*\rot+10:1.6cm) node[right,font=\small,darkgray,uc-\i/.try] (@uc-\i) {\vphantom{a}\smash{\usecase}};
+   }
+   \coordinate (@east) at (current bounding box.east);
+   \node[above=1mm,xshift=8mm,gray] (persp) at(@uc-1.north) {\textsb{Perspectives}};
+}
+% the full pipeline on the given slides; it never changes the bounding box and
+% always defines @techn, so that nothing moves once it is gone
+\def\Pipeline<#1>{\pgfinterruptboundingbox
+   \uncover<#1|handout:0>{\node[right,yshift=-7mm,xshift=1cm,align=left,font=\small,darkgray,text width=3.25cm] (@techn) at(@east) {Text/Code Search\strut\\[4mm]\strut Clustering\\[4mm]\strut Abstract Domains\\[4mm]\strut Dataflow Constraints\\[1mm]\strut\centerline{\footnotesize\(\vdots\)}};}
+   \only<#1|handout:0>{
+      \node[above=1.5mm,gray,xshift=-4.5mm] at(@techn.north) {\textsb{Theory}};
+      \TextSearchLinks \OtherLinks \UseWindow
+      \node[above,gray] at(@use.north) {\textsb{Communicate} {\tiny or} \textsb{Use}};
+   }
+\endpgfinterruptboundingbox}
+
 \begin{frame}{\strut What do they\ldots~do?}
 % they take input, textual, syntactical, semantic (call graphs, pdg, ...), metadata, historical information, requirements, annotations (types, contracts), ...
 \hspace*{-3.5mm}
-\begin{tikzpicture}[o/.style={outer sep=0pt,inner sep=0pt}]
+\begin{tikzpicture}
    \onslide<2->{%
       \node[o] (@) at (0,0) {\usebox\CodeFile};
       \node[above=2.5mm,xshift=1.15mm,gray] at(@.north) {\tiny They take \textbf{\normalsize Input}};
@@ -962,36 +1015,11 @@
          \node[above=2.5mm,gray,xshift=-4.5mm] at(@techn.north) {\tiny To apply \textbf{\normalsize Theory}};
       }
    \end{uncoverenv}
-   \scope[gray,line cap=round]
-   \only<17->{
-      \draw ([yshift=1.5pt]@uc-1.east) -- ([yshift=-2.5mm]@techn.north west);
-      \draw ([yshift=1.5pt]@uc-2.east) -- ([yshift=-2.5mm]@techn.north west);
-      \draw[densely dotted] ([yshift=1.5pt]@uc-3.east) -- ([yshift=-2.5mm]@techn.north west);
-   }
-   \only<18->{
-      \draw ([yshift=1.5pt]@uc-1.east) -- ([yshift=-10.5mm]@techn.north west);
-      \draw ([yshift=0pt]@uc-2.east) -- ([yshift=-10.5mm]@techn.north west);
-      \draw ([yshift=1.5pt]@uc-4.east) -- ([yshift=-10.5mm]@techn.north west);
-      
-      \draw ([yshift=-1pt]@uc-2.east) -- ([yshift=-18.5mm]@techn.north west);
-      \draw ([yshift=-1pt]@uc-3.east) -- ([yshift=-18.5mm]@techn.north west);
-      \draw ([yshift=1.5pt]@uc-5.east) -- ([yshift=-18.5mm]@techn.north west);
-      
-      \draw ([yshift=-1pt]@uc-2.east) -- ([yshift=-26mm]@techn.north west);
-      \draw ([yshift=-1pt]@uc-3.east) -- ([yshift=-26mm]@techn.north west);
-   }
-   \endscope
+   \only<17->{\TextSearchLinks}
+   \only<18->{\OtherLinks}
    \begin{uncoverenv}<19->
-      
-      \onslide<20->{\node[right=7.5mm] (@) at(current bounding box.east) {\resizebox*!{2.85cm}{\usebox\UiBox}};
-      \scope[transparency group,opacity=.5,every path/.append style={line cap=round,line width=.5pt}]
-         \draw[-Kite,gray] ([yshift=-2.5mm,xshift=-6.5mm]@techn.north east) to[out=0,in=180] ([xshift=1.5mm,yshift=-6.35mm]@.west);
-         \draw[-Kite,gray] ([yshift=-10.5mm,xshift=-18.5mm]@techn.north east) to[out=0,in=180] ([xshift=7.15mm,yshift=-1.35mm]@.west);
-         \draw[-Kite,gray] ([yshift=-18.5mm,xshift=-6.25mm]@techn.north east) to[out=0,in=180] ([xshift=26.15mm,yshift=-9.35mm]@.west);
-         \draw[-Kite,gray] ([yshift=-26mm,xshift=-2.5mm]@techn.north east) to[out=0,in=180] ([xshift=26.15mm,yshift=-9.35mm]@.west);
-      \endscope
-      }
-      \node[above, gray] at(@.north) {\tiny And \textbf{\normalsize Communicate} or \textbf{\normalsize Use} results};
+      \onslide<20->{\UseWindow}
+      \node[above, gray] at(@use.north) {\tiny And \textbf{\normalsize Communicate} or \textbf{\normalsize Use} results};
    \end{uncoverenv}
 \end{tikzpicture}
 \end{frame}
@@ -1005,44 +1033,50 @@
 \def\mark{\bfseries}
 \definecolor{infercolor}{RGB}{123, 40, 227}
 \def\getsecond#1#2{#2}
-\begin{frame}<-16|handout:1,2>[label=tool-slide]{Let's Look at Tools}
-\vspace*{-2.95\baselineskip}%
-\only<16-|handout:2->{\let\href\getsecond}% avoid behind links on these slides
-\begin{tikzpicture}[remember picture]
-   \tikzset{@/.style={}}
-   \only<2->{\tikzset{@/.style={opacity=0}}}
-   \node[@] (sec) at (-2,0) {\bfseries Security};
-   \node[@] (mai) at (7,-3) {\bfseries Maintenance};
-   \node[@] (com) at (6,2) {\bfseries Comprehension};
-   \node[@] (opt) at (9,-1) {\bfseries Optimization};
-   \node[@] (sec) at (1.5,-1.75) {\bfseries Usability};
-   \onslide<3->{
-      \node[xshift=-2.5mm,yshift=2mm] (sonar) at (current bounding box.center) {\Logo{https://www.sonarsource.com/}{sonar}};
+% Landscape of tools, positioned relative to the center of what is there already. Set the
+% style `tool' to change all tools, `<name>' to change one, and \ToolStep to reveal in steps
+\def\ToolStep#1#2{#2}
+\def\RevealTools{\def\ToolStep##1##2{\onslide<##1->{##2}}}
+\tikzset{tool/.style={},purpose/.style={opacity=0}}
+\def\Tool#1(#2,#3)#4{\node[tool,#1/.try,xshift=#2mm,yshift=#3mm] (#1) at(current bounding box.center) {#4};}
+\def\ToolLandscape{%
+   \foreach \x/\y/\purpose in {-2/0/Security,7/-3/Maintenance,6/2/Comprehension,9/-1/Optimization,1.5/-1.75/Usability} {
+      \node[purpose] at(\x,\y) {\bfseries\purpose};
    }
-   \onslide<4->{
-      \node[xshift=-15mm,yshift=12mm] (teamscale) at (current bounding box.center) {\Logo{https://teamscale.com/}{teamscale}};
+   \ToolStep3{%
+      \Tool{sonar}(-2.5,2){\Logo{https://www.sonarsource.com/}{sonar}}
    }
-   \onslide<5->{
-      \node[xshift=20mm,yshift=11mm] (fbinfer) at (current bounding box.center) {\raisebox{-.25\height}{\Logo[8mm]{https://fbinfer.com/}{fb-infer}}~{\color{infercolor}\large\textsb{Infer}}};
-      \node[xshift=32mm,yshift=-19mm] (frama-c) at (current bounding box.center) {\Logo{https://frama-c.com/}{frama-c}};
-      \node[xshift=-22mm,yshift=-10mm] (eslint) at (current bounding box.center) {\Logo[1.25cm]{https://eslint.org/}{eslint}};
-      \node[xshift=56.5mm,yshift=8mm] (lisa) at (current bounding box.center) {\Logo[2cm]{https://github.com/lisa-analyzer/lisa}{lisa}};
-      \node[xshift=-42.5mm,yshift=1mm] (codeql) at (current bounding box.center) {\raisebox{-.25\height}{\Logo[6.25mm]{https://github.com/lisa-analyzer/lisa}{codeql}}~\textsb{CodeQL}};
-      \node[xshift=0mm,yshift=22mm] (astree) at (current bounding box.center) {\raisebox{-.25\height}{\Logo[26.25mm]{https://www.absint.com/astree/index.htm}{astree}}};
-      \node[xshift=7mm,yshift=-16mm] (mopsa) at (current bounding box.center) {\raisebox{-.25\height}{\Logo[16mm]{https://mopsa.lip6.fr/}{mopsa}}};
-      \node[xshift=-38.5mm,yshift=20mm] (liquidhs) at (current bounding box.center) {\raisebox{-.25\height}{\Logo[25mm]{https://ucsd-progsys.github.io/liquidhaskell/}{liquidhaskell}}};
-      \node[xshift=12.5mm,yshift=38mm] (sootup) at (current bounding box.center) {\Logo[22.5mm]{https://github.com/soot-oss/sootup}{sootup}};
-      \node[xshift=40.5mm,yshift=22mm] (flowr) at (current bounding box.center) {\Logo[2.1cm]{https://flowr-analysis.github.io/flowr/}{flowR}};
-      \node[below left=2mm] (satex) at(fbinfer.south east) {\Logo[1.4cm]{https://eagleoutice.github.io/satex-analyzer/}{satex}};
-      \node[xshift=55.5mm,yshift=11mm] (lintr) at (current bounding box.center) {\Logo[1.4cm]{https://github.com/r-lib/lintr}{lintr}};
+   \ToolStep4{%
+      \Tool{teamscale}(-15,12){\Logo{https://teamscale.com/}{teamscale}}
    }
-   \onslide<6->{
-      \node[xshift=42.5mm,yshift=-9mm] (llvm) at (current bounding box.center) {\raisebox{-.25\height}{\Logo[1.25cm]{https://llvm.org}{llvm}}~\textsb{Clang}};
-      \node[xshift=-40.5mm,yshift=-22mm] (gcc) at (current bounding box.center) {\Logo[1.65cm]{https://gcc.gnu.org/}{gcc}};
+   \ToolStep5{%
+      \Tool{fbinfer}(20,11){\raisebox{-.25\height}{\Logo[8mm]{https://fbinfer.com/}{fb-infer}}~{\color{infercolor}\large\textsb{Infer}}}
+      \Tool{frama-c}(32,-19){\Logo{https://frama-c.com/}{frama-c}}
+      \Tool{eslint}(-22,-10){\Logo[1.25cm]{https://eslint.org/}{eslint}}
+      \Tool{lisa}(56.5,8){\Logo[2cm]{https://github.com/lisa-analyzer/lisa}{lisa}}
+      \Tool{codeql}(-42.5,1){\raisebox{-.25\height}{\Logo[6.25mm]{https://codeql.github.com/}{codeql}}~\textsb{CodeQL}}
+      \Tool{astree}(0,22){\raisebox{-.25\height}{\Logo[26.25mm]{https://www.absint.com/astree/index.htm}{astree}}}
+      \Tool{mopsa}(7,-16){\raisebox{-.25\height}{\Logo[16mm]{https://mopsa.lip6.fr/}{mopsa}}}
+      \Tool{liquidhs}(-38.5,20){\raisebox{-.25\height}{\Logo[25mm]{https://ucsd-progsys.github.io/liquidhaskell/}{liquidhaskell}}}
+      \Tool{sootup}(12.5,38){\Logo[22.5mm]{https://github.com/soot-oss/sootup}{sootup}}
+      \Tool{flowr}(40.5,22){\Logo[2.1cm]{https://flowr-analysis.github.io/flowr/}{flowR}}
+      \node[tool,satex/.try,below left=2mm] (satex) at(fbinfer.south east) {\Logo[1.4cm]{https://eagleoutice.github.io/satex-analyzer/}{satex}};
+      \Tool{lintr}(55.5,11){\Logo[1.4cm]{https://github.com/r-lib/lintr}{lintr}}
+   }
+   \ToolStep6{%
+      \Tool{llvm}(42.5,-9){\raisebox{-.25\height}{\Logo[1.25cm]{https://llvm.org}{llvm}}~\textsb{Clang}}
+      \Tool{gcc}(-40.5,-22){\Logo[1.65cm]{https://gcc.gnu.org/}{gcc}}
    }
    \coordinate (ll) at (current bounding box.south west);
    \coordinate[xshift=.5mm] (ul) at (astree.north west);
    \coordinate (ur) at (current bounding box.north east);
+}
+\begin{frame}<-16|handout:1,2>[label=tool-slide]{Let's Look at Tools}
+\vspace*{-2.95\baselineskip}%
+\only<16-|handout:2->{\let\href\getsecond}% avoid behind links on these slides
+\begin{tikzpicture}[remember picture]
+   \RevealTools\only<1>{\tikzset{purpose/.style={}}}
+   \ToolLandscape
 \end{tikzpicture}
 \begin{tikzpicture}[overlay,remember picture]
    \onslide<2->{\node[bottom note,above left,yshift=4mm] at(current page.south east) {\link{https://github.com/analysis-tools-dev/static-analysis}{github.com/analysis-tools-dev/static-analysis}}; }
@@ -1087,7 +1121,7 @@ System.out.print(x);
 \newsavebox\ExampleCFGofCode
 \newsavebox\ExampleLivenessofCode
 \newsavebox\SonarLintShow
-\begin{frame}[t]{SonarLint}
+\begin{frame}[t]{SonarLint \textcolor{gray}{\mdseries\smaller[3](now SonarQube for IDE)}}
    \begin{lrbox}{\ExampleCFGofCode}
 \lstfs{8}
 \begin{tikzpicture}[rect/.style={draw,rounded corners=3pt,semithick,rectangle,minimum width=1.85cm}]
@@ -1163,7 +1197,7 @@ System.out.print(x);
 \end{lrbox}
 \begin{itemize}
    \itemsep4pt
-   \item<2-> Support for multiple languages (15+)\medskip \begin{itemize}
+   \item<2-> Support for multiple languages (20+)\medskip \begin{itemize}
       \itemsep4pt
       \item<3-> Widely varying \tikzmarknode{sonar-support}{support} and rules
       \item<5-> We focus on \tikzmarknode{sonar-java}{\href{https://github.com/SonarSource/sonar-java}{\textsb{sonar-java}}}\vspace*{-.55\baselineskip}
@@ -1174,69 +1208,20 @@ System.out.print(x);
          \draw[Kite-,gray] (sonar-support.south east) to[out=-20,in=180] ++(8mm,-1mm) node[right,bottom note] {Separate frontends and analyzers per language!};
       }
       \onslide<6->{
-         \draw[Kite-,gray] ([yshift=1mm]sonar-java.south east) to[out=-30,in=180] ++(5mm,-1.33mm) node[right,bottom note] {733 rules!};
+         \draw[Kite-,gray] ([yshift=1mm]sonar-java.south east) to[out=-30,in=180] ++(5mm,-1.33mm) node[right,bottom note] {779 rules!};
       }
    \end{tikzpicture}
 \end{itemize}
 \noindent
 \begin{uncoverenv}<7->
 \begin{lrbox}{\SonarLintShow}
-\begin{tikzpicture}[o/.style={outer sep=0pt,inner sep=0pt},remember picture]
-   \node[o] (@) at (0,0) {\usebox\CodeFile} coordinate (@code-file);
-   \node[above=2.5mm,xshift=1.15mm,gray] at(@.north) {\textsb{\normalsize Input}};
-\pgfonlayer{background}
-\scope[transparency group,opacity=.4]
-\node[o,rotate around={-30:(@.south east)},anchor=south east] at(@.south east) {\usebox\CodeFile};
-\node[o,rotate around={-12:(@.south east)},anchor=south east] at(@.south east) {\usebox\CodeFile};
-\endscope
-\endpgfonlayer
-\coordinate (@) at(@.east);
-\foreach[count=\i] \usecase/\targeti in {{\raisebox{1pt}{Textual}}/1,Syntactical/0, Semantical/0, Historical/1, Annotated/0, {\raisebox{-3pt}{Metadata,~\ldots}}/1} { % program spectra, hardware, contexts, ...
-\pgfmathsetmacro\rot{-24*\i+66}
-      \path ([xshift=.5mm]@.east)++(\rot+10:1mm) coordinate (@a);
-      \fill[opacity=.18,gray] (@a.east) -- ++(\rot:1.5cm) arc (\rot:\rot+20:1.5cm) -- cycle;
-      \draw[thick,gray] (@a.east)++(\rot:1.5cm) arc (\rot:\rot+20:1.5cm);
-      \tikzset{@/.style={}}
-      \ifnum\targeti=1relax
-         \only<9->{
-            \tikzset{@/.style={opacity=.2}}
-         }
-      \fi
-      \path (@a.east) -- ++(1.05*\rot+10:1.6cm) node[right,font=\small,darkgray,@] (@uc-\i) {\vphantom{a}\smash{\usecase}};
-}
-\coordinate (@east) at (current bounding box.east);
+\begin{tikzpicture}[remember picture]
+\only<9->{\tikzset{irrelevant/.list={1,4,6}}}%
+\Perspectives
+\Pipeline<-7>
 \onslide<10->{%
    \draw[decoration={brace},decorate,gray] ([yshift=.5mm]@uc-2.north east-|@uc-3.north east) -- ([yshift=-.5mm]@uc-3.south east) node[midway,right=1mm,font=\footnotesize,align=left] (jbc) {Read\,\&\,Process\\Java Bytecode}; % using java byte code is rather common
 }
-\node[above=1.65mm,xshift=1mm,gray] (persp) at(current bounding box.north) {\textsb{\normalsize Perspectives}};
-\begin{onlyenv}<-7|handout:0>
-\node[right,yshift=-7mm,xshift=1cm,align=left,font=\small,darkgray,text width=3.25cm] (@techn) at(@east){{{\subnode{tc-search}{Text/Code Search}\strut}}~\\[4mm]\strut{{\subnode{clustering}{Clustering}}}~\\[4mm]\strut{{\subnode{ai}{Abstract Domains}}}~\\[4mm]\strut{{\subnode{df-constraints}{Dataflow Constraints}}}~\\[1mm]\strut{{\centerline{\footnotesize\(\vdots\)}}}};
-\node[above=1.5mm,gray,xshift=-4.5mm] at(@techn.north) {\textsb{\normalsize Theory}};
-\scope[gray,line cap=round]
-   \draw ([yshift=1.5pt]@uc-1.east) -- ([yshift=-2.5mm]@techn.north west);
-   \draw ([yshift=1.5pt]@uc-2.east) -- ([yshift=-2.5mm]@techn.north west);
-   \draw[densely dotted] ([yshift=1.5pt]@uc-3.east) -- ([yshift=-2.5mm]@techn.north west);
-   \draw ([yshift=1.5pt]@uc-1.east) -- ([yshift=-10.5mm]@techn.north west);
-   \draw ([yshift=0pt]@uc-2.east) -- ([yshift=-10.5mm]@techn.north west);
-   \draw ([yshift=1.5pt]@uc-4.east) -- ([yshift=-10.5mm]@techn.north west);
-   
-   \draw ([yshift=-1pt]@uc-2.east) -- ([yshift=-18.5mm]@techn.north west);
-   \draw ([yshift=-1pt]@uc-3.east) -- ([yshift=-18.5mm]@techn.north west);
-   \draw ([yshift=1.5pt]@uc-5.east) -- ([yshift=-18.5mm]@techn.north west);
-   
-   \draw ([yshift=-1pt]@uc-2.east) -- ([yshift=-26mm]@techn.north west);
-   \draw ([yshift=-1pt]@uc-3.east) -- ([yshift=-26mm]@techn.north west);
-\endscope
-   
-   \node[right=7.5mm] (@) at(current bounding box.east) {\resizebox*!{2.85cm}{\usebox\UiBox}};
-   \scope[transparency group,opacity=.5,every path/.append style={line cap=round,line width=.5pt}]
-      \draw[-Kite,gray] ([yshift=-2.5mm,xshift=-6.5mm]@techn.north east) to[out=0,in=180] ([xshift=1.5mm,yshift=-6.35mm]@.west);
-      \draw[-Kite,gray] ([yshift=-10.5mm,xshift=-18.5mm]@techn.north east) to[out=0,in=180] ([xshift=7.15mm,yshift=-1.35mm]@.west);
-      \draw[-Kite,gray] ([yshift=-18.5mm,xshift=-6.25mm]@techn.north east) to[out=0,in=180] ([xshift=26.15mm,yshift=-9.35mm]@.west);
-      \draw[-Kite,gray] ([yshift=-26mm,xshift=-2.5mm]@techn.north east) to[out=0,in=180] ([xshift=26.15mm,yshift=-9.35mm]@.west);
-   \endscope
-   \node[above, gray] at(@.north) {\tiny \textsb{\normalsize Communicate} or \textsb{\normalsize Use}};
-\end{onlyenv}
 \onslide<11->{%
    \draw[gray,-Kite] (@uc-5.east) to[out=0,in=180] ++(6.5mm,2mm) node[right,font=\footnotesize] {Ignore warnings,~\ldots};
 }
@@ -1244,7 +1229,7 @@ System.out.print(x);
    \draw[gray,Kite-] (jbc) to[out=80,in=260] ++(2mm,9mm) node[above,bottom note,align=center] {Java Compiler\\(Maven, Gradle,~\ldots)};
 }
 \onslide<13->{%
-   \draw[gray,-Kite] ([xshift=-4.25mm]jbc.south) to[out=-80,in=180] ++(6mm,-3mm) node[right,bottom note,align=center] (dfg-cfg-note) {Calculate \subnode{cfg-analysis}{\link{https://github.com/SonarSource/sonar-java/blob/50b7d48e5764545a78a7ef2bf84b8a5ff1f30b3e/java-frontend/src/main/java/org/sonar/java/cfg/CFG.java\#L494}{CFG}}, \subnode{liveness-analysis}{\link{https://github.com/SonarSource/sonar-java/blob/50b7d48e5764545a78a7ef2bf84b8a5ff1f30b3e/java-frontend/src/main/java/org/sonar/java/cfg/LiveVariables.java\#L73}{Liveness}},~\ldots};
+   \draw[gray,-Kite] ([xshift=-4.25mm]jbc.south) to[out=-80,in=180] ++(6mm,-3mm) node[right,bottom note,align=center] (dfg-cfg-note) {Calculate \subnode{cfg-analysis}{\link{https://github.com/SonarSource/sonar-java/blob/2f00b371159650d76208e35d3f539eb3c65ada38/java-frontend/src/main/java/org/sonar/java/cfg/CFG.java\#L494}{CFG}}, \subnode{liveness-analysis}{\link{https://github.com/SonarSource/sonar-java/blob/2f00b371159650d76208e35d3f539eb3c65ada38/java-frontend/src/main/java/org/sonar/java/cfg/LiveVariables.java\#L66}{Liveness}},~\ldots};
 }
 \onslide<14->{
    \node[above=3.5mm,gray,xshift=8.15mm] (theory) at(@techn.north) {\textsb{\normalsize Theory}};
@@ -1268,7 +1253,7 @@ System.out.print(x);
    \pgfinterruptboundingbox
    \fill[white,fill opacity=.85] ([yshift=6mm]current page.south west) rectangle (current page.east|-persp.north);
    \endpgfinterruptboundingbox
-   \node[draw=darkgray,fill=white,minimum width=4.2cm,minimum height=4.5cm,fill opacity=.93,rounded corners=3.45pt,thick,align=center,right] (@1) at ([xshift=-5mm,yshift=4mm]@code-file.west) {~\\[-5mm]{\onslide<19->{\usebox\ExampleCodeCfG}}};
+   \node[draw=darkgray,fill=white,minimum width=4.2cm,minimum height=4.5cm,fill opacity=.93,rounded corners=3.45pt,thick,align=center,right] (@1) at ([xshift=-5mm,yshift=4mm]@code-file.center) {~\\[-5mm]{\onslide<19->{\usebox\ExampleCodeCfG}}};
    \node[above] at(@1.south) {\textsb{Code}};
 }
 \onslide<20->{
@@ -1299,11 +1284,11 @@ System.out.print(x);
 \end{lrbox}
 \global\setbox\SonarLintShow=\copy\SonarLintShow
 \begin{tikzpicture}[overlay,remember picture]
-   \node[above=-1mm,xshift=.33mm] at(current page.south) {\usebox\SonarLintShow};
+   \node[above=7mm,xshift=.33mm] at(current page.south) {\usebox\SonarLintShow};
 \end{tikzpicture}
 \end{uncoverenv}
 \begin{tikzpicture}[overlay,remember picture]
-   \node[below left=4mm] at(current page.north east) {\Logo[2.5cm]{https://www.sonarsource.com/products/sonarlint/}{sonar}};
+   \node[below left=4mm] at(current page.north east) {\Logo[2.5cm]{https://www.sonarsource.com/products/sonarqube/ide/}{sonar}};
    \node[above right,yshift=4mm,bottom note] at(current page.south west) {\link{https://github.com/SonarSource}{github.com/SonarSource/sonar-java}};
    \only<23-|handout:2>{
       \node[above left,bottom note,yshift=4mm] at(current page.south east) {\cite{10.5555/1592955}~\citetitle{10.5555/1592955} (\citeauthor{10.5555/1592955})};
@@ -1315,23 +1300,23 @@ System.out.print(x);
 \begin{frame}[t,fragile]{\textcolor{gray}{SonarLint ---~}Unused Assignments}
 \begin{itemize}
    \itemsep9pt
-   \item<2-> Analyze \enquote{Dead Stores} {\onslide<3->{\smaller[2]\textcolor{gray}{(in 312\,loc\,/\,260\,cloc)}:}}
+   \item<2-> Analyze \enquote{Dead Stores} {\onslide<3->{\smaller[2]\textcolor{gray}{(in 317\,loc\,/\,264\,cloc)}:}}
 \begin{minted}[escapeinside=||]{java}
 |\onslide<4->|int x = 0;
 x = 42;|\onslide<1->|
 \end{minted}
-   \item<5-> Use \link{https://github.com/SonarSource/sonar-java/blob/c9d7e50b397abd1b67fbcb2a8f1648de64fc4ac9/java-checks/src/main/java/org/sonar/java/checks/DeadStoreCheck.java\#L77}{liveness analysis} to obtain \(out_n\) of each basic block in the CFG
+   \item<5-> Use \link{https://github.com/SonarSource/sonar-java/blob/2f00b371159650d76208e35d3f539eb3c65ada38/java-checks/src/main/java/org/sonar/java/checks/DeadStoreCheck.java\#L82}{liveness analysis} to obtain \(out_n\) of each basic block in the CFG
    \item<6-> Check if assignments (\bjava{x =}, \bjava{x++},~\ldots) are in \(out_n\) and resolved
    \item<7-> Check overwrites in the same basic block
    \item<8-> Minor special handling for \bjava{try-finally} blocks,~\ldots
 \end{itemize}
 \begin{tikzpicture}[overlay,remember picture]
-   \node[below left=4mm] at(current page.north east) {\Logo[2.5cm]{https://www.sonarsource.com/products/sonarlint/}{sonar}};
-   \node[above right,bottom note, yshift=4mm] at(current page.south west) {\link{https://github.com/SonarSource/sonar-java/blob/c9d7e50b397abd1b67fbcb2a8f1648de64fc4ac9/java-checks/src/main/java/org/sonar/java/checks/DeadStoreCheck.java\#L52}{Implementation of Rule S1854}};
+   \node[below left=4mm] at(current page.north east) {\Logo[2.5cm]{https://www.sonarsource.com/products/sonarqube/ide/}{sonar}};
+   \node[above right,bottom note, yshift=4mm] at(current page.south west) {\link{https://github.com/SonarSource/sonar-java/blob/2f00b371159650d76208e35d3f539eb3c65ada38/java-checks/src/main/java/org/sonar/java/checks/DeadStoreCheck.java\#L51}{Implementation of Rule S1854}};
    \begin{uncoverenv}<9-|handout:2>
       \xlstsetmintedstyle{plain number}
       \node[above left=2mm,yshift=5.5mm,text width=.75\paperwidth,fill=white,draw,rounded corners=3pt,inner ysep=0pt,fill opacity=.95,drop shadow={fill=lightgray!50}] at(current page.south east) {\lstfs{8}%
-\begin{minted}[firstnumber=77,morekeywords={[3]{CFG,Block,LiveVariables}},xleftmargin=7mm,prebreak={}]{java}
+\begin{minted}[firstnumber=82,morekeywords={[3]{CFG,Block,LiveVariables}},xleftmargin=7mm,prebreak={}]{java}
 LiveVariables liveVariables = LiveVariables.analyze(cfg);
 // Liveness analysis provides information only for block boundaries, so we should do analysis between elements within blocks
 for(CFG.Block block : cfg.blocks()) {
@@ -1347,7 +1332,7 @@ for(CFG.Block block : cfg.blocks()) {
 \begin{frame}[t,fragile]{\textcolor{gray}{SonarLint ---~}Hardcoded Credentials}
 \begin{itemize}
    \itemsep8pt
-   \item<2-> It does not always have to be that heavy! {\onslide<3->{\smaller[2]\textcolor{gray}{(116\,loc\,/\,87\,cloc may suffice)}}}
+   \item<2-> It does not always have to be that heavy! {\onslide<3->{\smaller[2]\textcolor{gray}{(121\,loc\,/\,92\,cloc may suffice)}}}
    \item<4-> For example, to identify hardcoded credentials:
 {%
 \lstfs{9}
@@ -1356,24 +1341,27 @@ for(CFG.Block block : cfg.blocks()) {
 \end{minted}
 }\vspace*{-.85\baselineskip}
    \item<6-> Traverse the Abstract Syntax Tree~(AST)
-   \item<7-> Check calls against a long \link{https://github.com/SonarSource/sonar-java/blob/3e2cb4478100a5ea082dde30004067579eef58a4/java-checks-aws/src/main/resources/org/sonar/java/checks/security/S6437-methods.json}{list of signatures} (currently 7664) with problematic indices
+   \item<7-> Check calls against a long \link{https://github.com/SonarSource/sonar-java/blob/2f00b371159650d76208e35d3f539eb3c65ada38/java-checks-aws/src/main/resources/org/sonar/java/checks/security/S6437-methods.json}{list of signatures} (currently 7664) with problematic indices
    \item<8-> Check if the arguments are \enquote{constant}\\
    \onslide<9->{\textcolor{gray}{visiting the dataflow links and checking for predefined \enquote{plain text}}}
 \end{itemize}
 \begin{tikzpicture}[overlay,remember picture]
-   \node[below left=4mm] at(current page.north east) {\Logo[2.5cm]{https://www.sonarsource.com/products/sonarlint/}{sonar}};
-   \node[above right,bottom note, yshift=4mm] at(current page.south west) {\link{https://github.com/SonarSource/sonar-java/blob/50b7d48e5764545a78a7ef2bf84b8a5ff1f30b3e/java-checks-aws/src/main/java/org/sonar/java/checks/security/HardCodedCredentialsShouldNotBeUsedCheck.java\#L43}{Implementation of Rule S6437}};
+   \node[below left=4mm] at(current page.north east) {\Logo[2.5cm]{https://www.sonarsource.com/products/sonarqube/ide/}{sonar}};
+   \node[above right,bottom note, yshift=4mm] at(current page.south west) {\link{https://github.com/SonarSource/sonar-java/blob/2f00b371159650d76208e35d3f539eb3c65ada38/java-checks-aws/src/main/java/org/sonar/java/checks/security/HardCodedCredentialsShouldNotBeUsedCheck.java\#L45}{Implementation of Rule S6437}};
    \begin{uncoverenv}<10-|handout:2>
       \xlstsetmintedstyle{plain number}
-      \xlstblacklistlinenumbers{111}
-      \node[above left=2mm,yshift=5.5mm,text width=.85\paperwidth,fill=white,draw,rounded corners=3pt,inner ysep=0pt,fill opacity=.95,drop shadow={fill=lightgray!50}] at(current page.south east) {\lstfs{8}%
-\begin{minted}[firstnumber=107,morekeywords={[3]{ExpressionTree,JavaFileScannerContext,Location,ISSUE_MESSAGE}},xleftmargin=7mm,prebreak={}]{java}
+      \xlstblacklistlinenumbers{113}
+      \node[above left=2mm,yshift=5.5mm,text width=.85\paperwidth,fill=white,draw,rounded corners=3pt,inner ysep=0pt,fill opacity=.95,drop shadow={fill=lightgray!50}] at(current page.south east) {\lstfs{7}%
+\begin{minted}[firstnumber=109,morekeywords={[3]{ExpressionTree,JavaFileScannerContext,Location,ISSUE_MESSAGE}},xleftmargin=7mm,prebreak={}]{java}
 for (int targetArgumentIndex : method.indices) {
    ExpressionTree argument = arguments.get(targetArgumentIndex);
    var secondaryLocations = new ArrayList<JavaFileScannerContext.Location>();
    if (isExpressionDerivedFromPlainText(argument, 
                secondaryLocations, new HashSet<>())) {
-      reportIssue(argument, ISSUE_MESSAGE, secondaryLocations, null);
+      String value = ExpressionsHelper.getConstantValueAsString(argument).value();
+      if (value == null || !SecretClassifier.isKnownNonSecret(value)) {
+         reportIssue(argument, ISSUE_MESSAGE, secondaryLocations, null);
+      }
    }
 }
 \end{minted}
@@ -1389,66 +1377,17 @@ for (int targetArgumentIndex : method.indices) {
    \begin{itemize}
       \itemsep4.5pt
       \item<2-> \textit{Analyseur statique de logiciels temps-réel embarqués}\\\textcolor{gray}{Static analyzer for real-time embedded software}
-      \item<3-> Proprietary, sound\only<4->{\textcolor{gray}{\textit{y}}} static analyzer for \tikzmarknode{astree-features}{C/C++}
+      \item<3-> Proprietary, sound\uncover<4->{\textcolor{gray}{\textit{y}}} static analyzer for \tikzmarknode{astree-features}{C/C++}
       \item<6-> Uses abstract domains for timing validation, buffer overflows,~\ldots
    \end{itemize}
 \begin{uncoverenv}<7->
-\begin{tikzpicture}[o/.style={outer sep=0pt,inner sep=0pt},remember picture]
-   \node[o] (@) at (0,0) {\usebox\CodeFile};
-   \node[above=2.5mm,xshift=1.15mm,gray] at(@.north) {\textsb{\normalsize Input}};
-\pgfonlayer{background}
-\scope[transparency group,opacity=.4]
-\node[o,rotate around={-30:(@.south east)},anchor=south east] at(@.south east) {\usebox\CodeFile};
-\node[o,rotate around={-12:(@.south east)},anchor=south east] at(@.south east) {\usebox\CodeFile};
-\endscope
-\endpgfonlayer
-\coordinate (@) at(@.east);
-\foreach[count=\i] \usecase/\targeti in {{\raisebox{1pt}{Textual}}/0,Syntactical/0, Semantical/0, Historical/1, Annotated/0, {\raisebox{-3pt}{Metadata,~\ldots}}/1} { % program spectra, hardware, contexts, ...
-\pgfmathsetmacro\rot{-24*\i+66}
-      \path ([xshift=.5mm]@.east)++(\rot+10:1mm) coordinate (@a);
-      \fill[opacity=.18,gray] (@a.east) -- ++(\rot:1.5cm) arc (\rot:\rot+20:1.5cm) -- cycle;
-      \draw[thick,gray] (@a.east)++(\rot:1.5cm) arc (\rot:\rot+20:1.5cm);
-      \tikzset{@/.style={}}
-      \ifnum\targeti=1relax
-         \only<9->{
-            \tikzset{@/.style={opacity=.2}}
-         }
-      \fi
-      \path (@a.east) -- ++(1.05*\rot+10:1.6cm) node[right,font=\small,darkgray,@] (@uc-\i) {\vphantom{a}\smash{\usecase}};
-}
-\coordinate (@east) at (current bounding box.east);
+\begin{tikzpicture}[remember picture]
+\only<9->{\tikzset{irrelevant/.list={4,6}}}%
+\Perspectives
+\Pipeline<-7>
 \onslide<10->{%
    \draw[decoration={brace},decorate,gray] ([yshift=.5mm]@uc-1.north east-|@uc-3.north east) -- ([yshift=-.5mm]@uc-3.south east) node[midway,right=1mm,font=\footnotesize,align=left] (jbc) {Build abstractions\\handle undef. behavior}; % using java byte code is rather common
 }
-\node[above=1.65mm,xshift=1mm,gray] at(current bounding box.north) {\textsb{\normalsize Perspectives}};
-\begin{onlyenv}<-7|handout:0>
-\node[right,yshift=-7mm,xshift=1cm,align=left,font=\small,darkgray,text width=3.25cm] (@techn) at(@east){{{{Text/Code Search}\strut}}~\\[4mm]\strut{{{Clustering}}}~\\[4mm]\strut{{{Abstract Domains}}}~\\[4mm]\strut{{{Dataflow Constraints}}}~\\[1mm]\strut{{\centerline{\footnotesize\(\vdots\)}}}};
-\node[above=1.5mm,gray,xshift=-4.5mm] at(@techn.north) {\textsb{\normalsize Theory}};
-\scope[gray,line cap=round]
-   \draw ([yshift=1.5pt]@uc-1.east) -- ([yshift=-2.5mm]@techn.north west);
-   \draw ([yshift=1.5pt]@uc-2.east) -- ([yshift=-2.5mm]@techn.north west);
-   \draw[densely dotted] ([yshift=1.5pt]@uc-3.east) -- ([yshift=-2.5mm]@techn.north west);
-   \draw ([yshift=1.5pt]@uc-1.east) -- ([yshift=-10.5mm]@techn.north west);
-   \draw ([yshift=0pt]@uc-2.east) -- ([yshift=-10.5mm]@techn.north west);
-   \draw ([yshift=1.5pt]@uc-4.east) -- ([yshift=-10.5mm]@techn.north west);
-   
-   \draw ([yshift=-1pt]@uc-2.east) -- ([yshift=-18.5mm]@techn.north west);
-   \draw ([yshift=-1pt]@uc-3.east) -- ([yshift=-18.5mm]@techn.north west);
-   \draw ([yshift=1.5pt]@uc-5.east) -- ([yshift=-18.5mm]@techn.north west);
-   
-   \draw ([yshift=-1pt]@uc-2.east) -- ([yshift=-26mm]@techn.north west);
-   \draw ([yshift=-1pt]@uc-3.east) -- ([yshift=-26mm]@techn.north west);
-\endscope
-   
-   \node[right=7.5mm] (@) at(current bounding box.east) {\resizebox*!{2.85cm}{\usebox\UiBox}};
-   \scope[transparency group,opacity=.5,every path/.append style={line cap=round,line width=.5pt}]
-      \draw[-Kite,gray] ([yshift=-2.5mm,xshift=-6.5mm]@techn.north east) to[out=0,in=180] ([xshift=1.5mm,yshift=-6.35mm]@.west);
-      \draw[-Kite,gray] ([yshift=-10.5mm,xshift=-18.5mm]@techn.north east) to[out=0,in=180] ([xshift=7.15mm,yshift=-1.35mm]@.west);
-      \draw[-Kite,gray] ([yshift=-18.5mm,xshift=-6.25mm]@techn.north east) to[out=0,in=180] ([xshift=26.15mm,yshift=-9.35mm]@.west);
-      \draw[-Kite,gray] ([yshift=-26mm,xshift=-2.5mm]@techn.north east) to[out=0,in=180] ([xshift=26.15mm,yshift=-9.35mm]@.west);
-   \endscope
-   \node[above, gray] at(@.north) {\tiny \textsb{\normalsize Communicate} or \textsb{\normalsize Use}};
-\end{onlyenv}
 \onslide<11->{%
    \draw[gray,-Kite] (@uc-5.east) to[out=0,in=180] ++(6.5mm,2mm) node[below right,font=\footnotesize,yshift=.7\baselineskip,align=left] {Specifications, Configuration,~\ldots\\for widening, assumptions,~\ldots};
 }
@@ -1504,7 +1443,7 @@ for (int targetArgumentIndex : method.indices) {
 \begin{itemize}
    \itemsep6.5pt
    \item<2-> \textcolor{gray}{(Largely)} Language Independent \underline{Li}brary for \underline{S}tatic \tikzmarknode{lisa-alts}{\underline{A}nalysis}
-   \item<4-> Custom frontends for Rust, Go, Python, EVM,~\ldots
+   \item<4-> Custom frontends for Go, Python, Java, Rust, EVM,~\ldots
 \end{itemize}
 \begin{tikzpicture}[overlay,remember picture]
    \node[below left=4mm] at(current page.north east) {\Logo[2cm]{https://github.com/lisa-analyzer/lisa}{lisa}};
@@ -1514,62 +1453,13 @@ for (int targetArgumentIndex : method.indices) {
    }
 \end{tikzpicture}
 \begin{uncoverenv}<5->
-\begin{tikzpicture}[o/.style={outer sep=0pt,inner sep=0pt},remember picture]
-   \node[o] (@) at (0,0) {\usebox\CodeFile};
-   \node[above=2.5mm,xshift=1.15mm,gray] at(@.north) {\textsb{\normalsize Input}};
-\pgfonlayer{background}
-\scope[transparency group,opacity=.4]
-\node[o,rotate around={-30:(@.south east)},anchor=south east] at(@.south east) {\usebox\CodeFile};
-\node[o,rotate around={-12:(@.south east)},anchor=south east] at(@.south east) {\usebox\CodeFile};
-\endscope
-\endpgfonlayer
-\coordinate (@) at(@.east);
-\foreach[count=\i] \usecase/\targeti in {{\raisebox{1pt}{Textual}}/1,Syntactical/0, Semantical/0, Historical/1, Annotated/0, {\raisebox{-3pt}{Metadata,~\ldots}}/1} { % program spectra, hardware, contexts, ...
-\pgfmathsetmacro\rot{-24*\i+66}
-      \path ([xshift=.5mm]@.east)++(\rot+10:1mm) coordinate (@a);
-      \fill[opacity=.18,gray] (@a.east) -- ++(\rot:1.5cm) arc (\rot:\rot+20:1.5cm) -- cycle;
-      \draw[thick,gray] (@a.east)++(\rot:1.5cm) arc (\rot:\rot+20:1.5cm);
-      \tikzset{@/.style={}}
-      \ifnum\targeti=1relax
-         \only<7->{
-            \tikzset{@/.style={opacity=.2}}
-         }
-      \fi
-      \path (@a.east) -- ++(1.05*\rot+10:1.6cm) node[right,font=\small,darkgray,@] (@uc-\i) {\vphantom{a}\smash{\usecase}};
-}
-\coordinate (@east) at (current bounding box.east);
+\begin{tikzpicture}[remember picture]
+\only<7->{\tikzset{irrelevant/.list={1,4,6}}}%
+\Perspectives
+\Pipeline<-5>
 \onslide<8->{%
    \draw[decoration={brace},decorate,gray] ([yshift=.5mm]@uc-2.north east-|@uc-3.north east) -- ([yshift=-.5mm]@uc-3.south east) node[midway,right=1mm,font=\footnotesize,align=left] (jbc) {Construct CFG}; % using java byte code is rather common
 }
-\node[above=1.65mm,xshift=1mm,gray] at(current bounding box.north) {\textsb{\normalsize Perspectives}};
-\begin{onlyenv}<-5|handout:0>
-\node[right,yshift=-7mm,xshift=1cm,align=left,font=\small,darkgray,text width=3.25cm] (@techn) at(@east){{{{Text/Code Search}\strut}}~\\[4mm]\strut{{{Clustering}}}~\\[4mm]\strut{{{Abstract Domains}}}~\\[4mm]\strut{{{Dataflow Constraints}}}~\\[1mm]\strut{{\centerline{\footnotesize\(\vdots\)}}}};
-\node[above=1.5mm,gray,xshift=-4.5mm] at(@techn.north) {\textsb{\normalsize Theory}};
-\scope[gray,line cap=round]
-   \draw ([yshift=1.5pt]@uc-1.east) -- ([yshift=-2.5mm]@techn.north west);
-   \draw ([yshift=1.5pt]@uc-2.east) -- ([yshift=-2.5mm]@techn.north west);
-   \draw[densely dotted] ([yshift=1.5pt]@uc-3.east) -- ([yshift=-2.5mm]@techn.north west);
-   \draw ([yshift=1.5pt]@uc-1.east) -- ([yshift=-10.5mm]@techn.north west);
-   \draw ([yshift=0pt]@uc-2.east) -- ([yshift=-10.5mm]@techn.north west);
-   \draw ([yshift=1.5pt]@uc-4.east) -- ([yshift=-10.5mm]@techn.north west);
-   
-   \draw ([yshift=-1pt]@uc-2.east) -- ([yshift=-18.5mm]@techn.north west);
-   \draw ([yshift=-1pt]@uc-3.east) -- ([yshift=-18.5mm]@techn.north west);
-   \draw ([yshift=1.5pt]@uc-5.east) -- ([yshift=-18.5mm]@techn.north west);
-   
-   \draw ([yshift=-1pt]@uc-2.east) -- ([yshift=-26mm]@techn.north west);
-   \draw ([yshift=-1pt]@uc-3.east) -- ([yshift=-26mm]@techn.north west);
-\endscope
-   
-   \node[right=7.5mm] (@) at(current bounding box.east) {\resizebox*!{2.85cm}{\usebox\UiBox}};
-   \scope[transparency group,opacity=.5,every path/.append style={line cap=round,line width=.5pt}]
-      \draw[-Kite,gray] ([yshift=-2.5mm,xshift=-6.5mm]@techn.north east) to[out=0,in=180] ([xshift=1.5mm,yshift=-6.35mm]@.west);
-      \draw[-Kite,gray] ([yshift=-10.5mm,xshift=-18.5mm]@techn.north east) to[out=0,in=180] ([xshift=7.15mm,yshift=-1.35mm]@.west);
-      \draw[-Kite,gray] ([yshift=-18.5mm,xshift=-6.25mm]@techn.north east) to[out=0,in=180] ([xshift=26.15mm,yshift=-9.35mm]@.west);
-      \draw[-Kite,gray] ([yshift=-26mm,xshift=-2.5mm]@techn.north east) to[out=0,in=180] ([xshift=26.15mm,yshift=-9.35mm]@.west);
-   \endscope
-   \node[above, gray] at(@.north) {\tiny \textsb{\normalsize Communicate} or \textsb{\normalsize Use}};
-\end{onlyenv}
 \onslide<9->{%
    \draw[gray,-Kite] (@uc-5.east) to[out=0,in=180] ++(6.5mm,2mm) node[below right,font=\footnotesize,yshift=.7\baselineskip,align=left] {(Depends on Frontend)};
 }
@@ -1636,9 +1526,9 @@ for (int targetArgumentIndex : method.indices) {
       \node[above,text width=5cm,font=\scriptsize] at(int-latt.north) {%
          \begin{align*}
             \top &= \I{-\infty}{\infty} \tag*{Top}\\
-            \onslide<4->{\bot} &\onslide<4->{{}= \absexpr{\emptyset} \only<4->{\tag*{Bottom}}} \\
-            \onslide<5->{\absexpr{\Lub_{k}} \I{\ell_k}{h_k}} &\onslide<5->{{}=\I{\min(\ell_k)}{\max(h_k)} \only<5->{\tag*{Join}}} \\
-            \onslide<6->{\absexpr{\Glb_{k}} \I{\ell_k}{h_k}} &\onslide<6->{{}=\I{\max(\ell_k)}{\min(h_k)} \only<6->{\tag*{Meet}}}
+            \onslide<4->{\bot} &\onslide<4->{{}= \absexpr{\emptyset} \tag*{\uncover<4->{Bottom}}} \\
+            \onslide<5->{\absexpr{\Lub_{k}} \I{\ell_k}{h_k}} &\onslide<5->{{}=\I{\min(\ell_k)}{\max(h_k)} \tag*{\uncover<5->{Join}}} \\
+            \onslide<6->{\absexpr{\Glb_{k}} \I{\ell_k}{h_k}} &\onslide<6->{{}=\I{\max(\ell_k)}{\min(h_k)} \tag*{\uncover<6->{Meet}}}
             % hidden for now
             % \I{\ell_l}{h_l} \absexpr{\widen} \I{\ell_r}{h_r} &= \I{\ell_l > \ell_r ? -\infty : \ell_l}{h_l < h_r ? \infty : h_l} \tag*{Widening}
          \end{align*}
@@ -1704,62 +1594,13 @@ for (int targetArgumentIndex : method.indices) {
    \end{itemize}
    
 \begin{uncoverenv}<8-|handout:2>
-\begin{tikzpicture}[o/.style={outer sep=0pt,inner sep=0pt},remember picture]
-   \node[o] (@) at (0,0) {\usebox\CodeFile};
-   \node[above=2.5mm,xshift=1.15mm,gray] at(@.north) {\textsb{\normalsize Input}};
-\pgfonlayer{background}
-\scope[transparency group,opacity=.4]
-\node[o,rotate around={-30:(@.south east)},anchor=south east] at(@.south east) {\usebox\CodeFile};
-\node[o,rotate around={-12:(@.south east)},anchor=south east] at(@.south east) {\usebox\CodeFile};
-\endscope
-\endpgfonlayer
-\coordinate (@) at(@.east);
-\foreach[count=\i] \usecase/\targeti in {{\raisebox{1pt}{Textual}}/0,Syntactical/0, Semantical/0, Historical/1, Annotated/0, {\raisebox{-3pt}{Metadata,~\ldots}}/0} { % program spectra, hardware, contexts, ...
-\pgfmathsetmacro\rot{-24*\i+66}
-      \path ([xshift=.5mm]@.east)++(\rot+10:1mm) coordinate (@a);
-      \fill[opacity=.18,gray] (@a.east) -- ++(\rot:1.5cm) arc (\rot:\rot+20:1.5cm) -- cycle;
-      \draw[thick,gray] (@a.east)++(\rot:1.5cm) arc (\rot:\rot+20:1.5cm);
-      \tikzset{@/.style={}}
-      \ifnum\targeti=1relax
-         \only<9->{
-            \tikzset{@/.style={opacity=.2}}
-         }
-      \fi
-      \path (@a.east) -- ++(1.05*\rot+10:1.6cm) node[right,font=\small,darkgray,@] (@uc-\i) {\vphantom{a}\smash{\usecase}};
-}
-\coordinate (@east) at (current bounding box.east);
+\begin{tikzpicture}[remember picture]
+\only<9->{\tikzset{irrelevant/.list={4}}}%
+\Perspectives
+\Pipeline<-7>
 \onslide<10->{%
    \draw[decoration={brace},decorate,gray] ([yshift=.5mm]@uc-2.north east-|@uc-3.north east) -- ([yshift=-.5mm]@uc-3.south east) node[midway,right=1mm,font=\footnotesize,align=left] (jbc) {Mostly traverses\\the AST}; % using java byte code is rather common
 }
-\node[above=1.65mm,xshift=1mm,gray] at(current bounding box.north) {\textsb{\normalsize Perspectives}};
-\begin{onlyenv}<-7|handout:0>
-\node[right,yshift=-7mm,xshift=1cm,align=left,font=\small,darkgray,text width=3.25cm] (@techn) at(@east){{{{Text/Code Search}\strut}}~\\[4mm]\strut{{{Clustering}}}~\\[4mm]\strut{{{Abstract Domains}}}~\\[4mm]\strut{{{Dataflow Constraints}}}~\\[1mm]\strut{{\centerline{\footnotesize\(\vdots\)}}}};
-\node[above=1.5mm,gray,xshift=-4.5mm] at(@techn.north) {\textsb{\normalsize Theory}};
-\scope[gray,line cap=round]
-   \draw ([yshift=1.5pt]@uc-1.east) -- ([yshift=-2.5mm]@techn.north west);
-   \draw ([yshift=1.5pt]@uc-2.east) -- ([yshift=-2.5mm]@techn.north west);
-   \draw[densely dotted] ([yshift=1.5pt]@uc-3.east) -- ([yshift=-2.5mm]@techn.north west);
-   \draw ([yshift=1.5pt]@uc-1.east) -- ([yshift=-10.5mm]@techn.north west);
-   \draw ([yshift=0pt]@uc-2.east) -- ([yshift=-10.5mm]@techn.north west);
-   \draw ([yshift=1.5pt]@uc-4.east) -- ([yshift=-10.5mm]@techn.north west);
-   
-   \draw ([yshift=-1pt]@uc-2.east) -- ([yshift=-18.5mm]@techn.north west);
-   \draw ([yshift=-1pt]@uc-3.east) -- ([yshift=-18.5mm]@techn.north west);
-   \draw ([yshift=1.5pt]@uc-5.east) -- ([yshift=-18.5mm]@techn.north west);
-   
-   \draw ([yshift=-1pt]@uc-2.east) -- ([yshift=-26mm]@techn.north west);
-   \draw ([yshift=-1pt]@uc-3.east) -- ([yshift=-26mm]@techn.north west);
-\endscope
-   
-   \node[right=7.5mm] (@) at(current bounding box.east) {\resizebox*!{2.85cm}{\usebox\UiBox}};
-   \scope[transparency group,opacity=.5,every path/.append style={line cap=round,line width=.5pt}]
-      \draw[-Kite,gray] ([yshift=-2.5mm,xshift=-6.5mm]@techn.north east) to[out=0,in=180] ([xshift=1.5mm,yshift=-6.35mm]@.west);
-      \draw[-Kite,gray] ([yshift=-10.5mm,xshift=-18.5mm]@techn.north east) to[out=0,in=180] ([xshift=7.15mm,yshift=-1.35mm]@.west);
-      \draw[-Kite,gray] ([yshift=-18.5mm,xshift=-6.25mm]@techn.north east) to[out=0,in=180] ([xshift=26.15mm,yshift=-9.35mm]@.west);
-      \draw[-Kite,gray] ([yshift=-26mm,xshift=-2.5mm]@techn.north east) to[out=0,in=180] ([xshift=26.15mm,yshift=-9.35mm]@.west);
-   \endscope
-   \node[above, gray] at(@.north) {\tiny \textsb{\normalsize Communicate} or \textsb{\normalsize Use}};
-\end{onlyenv}
 \onslide<11->{%
    \draw[gray,-Kite] (@uc-1.east) to[out=0,in=180] ++(6mm,2.5mm) node[right,font=\footnotesize,align=left] {Text Search,~\ldots};
 }
@@ -1800,6 +1641,7 @@ for (int targetArgumentIndex : method.indices) {
 \begin{columns}[onlytextwidth,c]
 \column{.04\linewidth}
 \column{.3\linewidth}
+\begin{overlayarea}{\linewidth}{5.5\baselineskip}% constant height, nothing jumps
 \begin{onlyenv}<4-7|handout:0>
 \begin{minted}[escapeinside=||]{R}
 |\onslide<4->|x <- 4
@@ -1818,6 +1660,7 @@ for (int targetArgumentIndex : method.indices) {
 \end{minted}
 \endAnimateCode
 \end{onlyenv}
+\end{overlayarea}
 \column<11-|handout:1>{.365\linewidth}
 \color{black}\vspace*{-\baselineskip}%
 \begin{minted}[escapeinside=||]{R}
@@ -1881,7 +1724,7 @@ try_silently(eval(envir = env,parse(text = code, keep.sou:c:rce = TRUE)))
 \end{uncoverenv}
 \end{itemize}
 \begin{tikzpicture}[overlay,remember picture]
-   \node[below left=5mm] at(current page.north east) {\(\approx\)\;100 rules};
+   \node[below left=5mm] at(current page.north east) {118 rules};
 \end{tikzpicture}
 \end{frame}
 
@@ -2032,7 +1875,7 @@ x <- 21 # 42
       \coordinate (@reconstruct-l) at (@.south east);
    }
 \end{tikzpicture}\medskip
-\begin{onlyenv}<7->
+\begin{uncoverenv}<7->
 \lstfs{7}
 \hspace*{1.5cm}%
 \begin{lrbox}\CodeBoxA
@@ -2080,7 +1923,7 @@ cat("Product:", prod, "\n")
    \draw[-Kite,line cap=round] ([xshift=5mm]@.east) to[edge node={node[above] {\footnotesize\texttt{slice({\xlstGet{linenumbers}{\footnotesize10}}\footnotesize\color{black}, \textbf{sum})}}}] ([xshift=-5mm]@2.west);
 }
 \end{tikzpicture}\hspace*{-2cm}
-\end{onlyenv}
+\end{uncoverenv}
 \begin{tikzpicture}[overlay,remember picture]
    \node[below left=4mm,yshift=2mm] at(current page.north east) {\Logo[2.1cm]{https://flowr-analysis.github.io/flowr/}{flowr}};
    \node[above right,yshift=4mm,bottom note] at(current page.south west) {\link{https://github.com/flowr-analysis/flowr/tree/main/src/dataflow}{github.com/flowr-analysis/flowr/tree/main/src/dataflow}};
@@ -2163,7 +2006,7 @@ cat("Product:", prod, "\n")
    \coordinate(@) at(current bounding box.north);
 }}
 
-\begin{frame}[fragile]{\textcolor{gray}{flowr ---} Dataflow}
+\begin{frame}[t,fragile]{\textcolor{gray}{flowR ---} Dataflow}
 \hypertarget<1>{@DataFlow}{}%
 \lstfs{8}
 \begin{minted}[escapeinside={/*}{*/},lineskip=4pt]{IndexR}
@@ -2350,7 +2193,7 @@ f_1(39)
 \begin{frame}[c]{\textcolor{gray}{flowR ---} A LOT More\ldots}
    \begin{tikzpicture}[overlay,remember picture]
       \onslide<2->{
-         \node[yshift=-5mm] at(current page.center) {\resizebox{.95\linewidth}!{\usebox\FlowRview}};
+         \node[above=5mm,xshift=-4mm] at(current page.south) {\resizebox*!{.765\paperheight}{\usebox\FlowRview}};
       }
       \node[below left=2mm,yshift=3.5mm] at(current page.north east) {\Logo[2.1cm]{https://flowr-analysis.github.io/flowr/}{flowr}};
    \end{tikzpicture}
@@ -2400,7 +2243,7 @@ f_1(39)
       \item<4-> Yet many cases are hard to handle (e.g., \texttt{eval} with \textit{any} possible effect)
       \item<5-> Issues are usually ranked by severity (and sometimes confidence)
       \item<6-> Cutoffs may be applied if there are too many alarms
-      \item<7-> These is still a lot of research required\,\textsuperscript{\smaller[2]\cite[p.\,705]{DBLP:journals/entcs/EmanuelssonN08,cousout2021principles}}
+      \item<7-> There is still a lot of research required\,\textsuperscript{\smaller[2]\cite[p.\,705]{DBLP:journals/entcs/EmanuelssonN08,cousout2021principles}}
    \end{itemize}
    % e.g. astree with A, B; C, D; R
 \end{frame}
@@ -2409,45 +2252,20 @@ f_1(39)
 \begin{frame}{Oh There Are so Many Tools\ldots}
 \vspace*{-.33\baselineskip}\begin{uncoverenv}<2->
 \begin{tikzpicture}
-   \tikzset{@/.style={opacity=0}}
-   \node[@] (sec) at (-2,0)      {\bfseries\phantom{Security}};
-   \node[@] (mai) at (7,-3)      {\bfseries\phantom{Maintenance}};
-   \node[@] (com) at (6,2)       {\bfseries\phantom{Comprehension}};
-   \node[@] (opt) at (9,-1)      {\bfseries\phantom{Optimization}};
-   \node[@] (sec) at (1.5,-1.75) {\bfseries\phantom{Usability}};
-   \tikzset{@base/.style={},@lq/.style={},@infer/.style={},@clang/.style={}}
-   \only<2->{\tikzset{@base/.style={opacity=.125}}}
-   \only<2-3|handout:1>{\tikzset{@lq/.style={opacity=1}}}%
-   \only<4-5|handout:2>{\tikzset{@infer/.style={opacity=1}}}%
-   \only<6-7|handout:3>{\tikzset{@clang/.style={opacity=1}}}%
-   \node[@base,xshift=-2.5mm,yshift=2mm] (sonar) at (current bounding box.center) {\Logo{https://www.sonarsource.com/}{sonar}};
-   \node[@base,xshift=-15mm,yshift=12mm] (teamscale) at (current bounding box.center) {\Logo{https://teamscale.com/}{teamscale}};
-   \node[@base,@infer,xshift=20mm,yshift=11mm] (fbinfer) at (current bounding box.center) {\raisebox{-.25\height}{\Logo[8mm]{https://fbinfer.com/}{fb-infer}}~{\color{infercolor}\large\textsb{Infer}}};
-   \only<5|handout:2>{\node[@infer,left=1.5mm,yshift=-3pt] at(fbinfer.west) {Use inference rules for linting};}
-   \node[@base,xshift=32mm,yshift=-19mm] (frama-c) at (current bounding box.center) {\Logo{https://frama-c.com/}{frama-c}};
-   \node[@base,xshift=-22mm,yshift=-10mm] (eslint) at (current bounding box.center) {\Logo[1.25cm]{https://eslint.org/}{eslint}};
-   \node[@base,xshift=56.5mm,yshift=8mm] (lisa) at (current bounding box.center) {\Logo[2cm]{https://github.com/lisa-analyzer/lisa}{lisa}};
-   \node[@base,xshift=-42.5mm,yshift=1mm] (codeql) at (current bounding box.center) {\raisebox{-.25\height}{\Logo[6.25mm]{https://github.com/lisa-analyzer/lisa}{codeql}}~\textsb{CodeQL}};
-   \node[@base,xshift=0mm,yshift=22mm] (astree) at (current bounding box.center) {\raisebox{-.25\height}{\Logo[26.25mm]{https://www.absint.com/astree/index.htm}{astree}}};
-   \node[@base,xshift=7mm,yshift=-16mm] (mopsa) at (current bounding box.center) {\raisebox{-.25\height}{\Logo[16mm]{https://mopsa.lip6.fr/}{mopsa}}};
-   \node[@base,@lq,xshift=-38.5mm,yshift=20mm] (liquidhs) at (current bounding box.center) {\raisebox{-.25\height}{\Logo[25mm]{https://ucsd-progsys.github.io/liquidhaskell/}{liquidhaskell}}};
-   \only<3|handout:1>{\node[@lq,right=1.5mm,yshift=-2pt] at(liquidhs.east) {Verify properties at compile time};}
-   \node[@base,xshift=12.5mm,yshift=38mm] (sootup) at (current bounding box.center) {\Logo[22.5mm]{https://github.com/soot-oss/sootup}{sootup}};
-   \node[@base,xshift=40.5mm,yshift=22mm] (flowr) at (current bounding box.center) {\Logo[2.1cm]{https://flowr-analysis.github.io/flowr/}{flowR}};
-   \node[@base,below left=2mm] (satex) at(fbinfer.south east) {\Logo[1.4cm]{https://eagleoutice.github.io/satex-analyzer/}{satex}};
-   \node[@base,xshift=55.5mm,yshift=11mm] (lintr) at (current bounding box.center) {\Logo[1.4cm]{https://github.com/r-lib/lintr}{lintr}};
-   \node[@base,@clang,xshift=42.5mm,yshift=-9mm] (llvm) at (current bounding box.center) {\raisebox{-.25\height}{\Logo[1.25cm]{https://llvm.org}{llvm}}~\textsb{Clang}};
-   \only<7|handout:3>{\node[@infer,left=1.5mm,align=left] at(llvm.west) {Determine registers, scheduling, types~\ldots\\
-   For example:\\[3pt]\strut~~~~~~~~~\(\displaystyle\frac{
+   \tikzset{tool/.style={opacity=.125}}
+   \only<2-3|handout:1>{\tikzset{liquidhs/.style={opacity=1}}}%
+   \only<4-5|handout:2>{\tikzset{fbinfer/.style={opacity=1}}}%
+   \only<6-7|handout:3>{\tikzset{llvm/.style={opacity=1}}}%
+   \ToolLandscape
+   \only<3|handout:1>{\node[right=1.5mm,yshift=-2pt] at(liquidhs.east) {Verify properties at compile time};}
+   \only<5|handout:2>{\node[left=1.5mm,yshift=-3pt] at(fbinfer.west) {Use inference rules for linting};}
+   \only<7|handout:3>{\node[left=1.5mm,align=left] at(llvm.west) {Determine registers, scheduling, types~\ldots\\
+      For example:\\[3pt]\strut~~~~~~~~~\(\displaystyle\frac{
          \mathcolor{gray}{\Gamma \vdash{}} e_1 : \texttt{int} \quad \mathcolor{gray}{\Gamma \vdash{}} e_2 : \texttt{int}
       }{
          \mathcolor{gray}{\Gamma \vdash{}} e_1 + e_2 : \texttt{int}
       }\)
    };}
-   \node[@base,xshift=-40.5mm,yshift=-22mm] (gcc) at (current bounding box.center) {\Logo[1.65cm]{https://gcc.gnu.org/}{gcc}};
-   \coordinate (ll) at (current bounding box.south west);
-   \coordinate[xshift=.5mm] (ul) at (astree.north west);
-   \coordinate (ur) at (current bounding box.north east);
 \end{tikzpicture}
 \end{uncoverenv}
 \end{frame}
@@ -2479,7 +2297,7 @@ f_1(39)
       \item<2-> Why can't there be a fully automatic, sound, and complete static analyzer for general programs?~~~\onslide<4->{\faCheck}
       \item<2-> What (big) additional challenges do you see in the real-world?~~~\onslide<5->{\faCheck}
       \item<6-> How would you describe soundness and completeness?~~~\onslide<7->{\faCheck}
-      \item<8-> How would you describe Abstraction Interpretation?~~~\onslide<9->{\faCheck}
+      \item<8-> How would you describe Abstract Interpretation?~~~\onslide<9->{\faCheck}
 \end{enumerate}
 \end{frame}
 
@@ -2487,9 +2305,9 @@ f_1(39)
 \savebox\ThankYouPingu{\tikz{\pingu[eyes wink,right wing wave,body type=legacy,santa hat,glasses,santa beard,blush]}}
 \begin{frame}{Thanksies!}
    \begin{tikzpicture}[overlay,remember picture]
-      \node[yshift=-2mm,left=15.5mm] (@) at (current page.center) {\fancyqr[height=3cm,l color=red,r color=red!45!black]{https://github.com/EagleoutIce/sqa-static-analysis}};
+      \node[yshift=-2mm,left=15.5mm] (@) at (current page.center) {\fancyqr[style=christmas,height=3cm]{https://github.com/EagleoutIce/sqa-static-analysis}};
       \node[below,gray,font=\footnotesize] at(@.south) {\href{https://github.com/EagleoutIce/sqa-static-analysis}{slides and source code}};
-      \node[yshift=-2mm,right=15.5mm] (@) at (current page.center) {\fancyqr[height=3cm,l color=orange,r color=orange!45!black]{https://forms.gle/NnZRZB1gYZAnCHii8}};
+      \node[yshift=-2mm,right=15.5mm] (@) at (current page.center) {\fancyqr[style=christmas,height=3cm]{https://forms.gle/NnZRZB1gYZAnCHii8}};
       \node[below,gray,font=\footnotesize] at(@.south) {\href{https://forms.gle/NnZRZB1gYZAnCHii8}{feedback form}};
       \node[below left=3.5mm] at(current page.north east) {\scalebox{.75}{\usebox\ThankYouPingu}};
    \end{tikzpicture}
