@@ -47,6 +47,15 @@
    \mbox{{\color{lightgray}\uline{\phantom{#2}}}\llap{\contour\fancyul@background{#2}}}%
 }
 \def\link#1#2{\href{#1}{\xfancyul{#2}}}
+% line numbers linking to their source: \SourceLine{<file url>}{<line>}{<typeset number>}
+\def\SourceLine#1#2#3{\href{#1\#L#2}{\underline{#3}}}
+% link all line numbers of the following listings (local to the group) to the given file
+\def\LinkLineNumbers#1{%
+   \let\xlst@lst@num@consume@nolink\xlst@lst@num@consume
+   \def\xlst@lst@num@consume##1{\@ifundefined{xlst@lst@nl@blacklist@##1}%
+      {\SourceLine{#1}{\the\numexpr##1+\c@xlst@lst@blacklisted@linenum@counter\relax}{\xlst@lst@num@consume@nolink{##1}}}%
+      {\xlst@lst@num@consume@nolink{##1}}}%
+}
 \tikzset{bottom note/.style={font=\tiny,color=gray}}
 \usepackage{../slide-template-uulm/fancybeamer} % use the fancy beamer package
 \usepackage{../slide-template-uulm/fancyuulm}
@@ -260,21 +269,21 @@
    \onslide<2->{
       \node[below right,yshift=-2.5mm,xshift=2mm] (@) at (@.north east) {\textbf{\large What} is static analysis?};
    }
-   \onslide<3->{
+   \onslide<3-|handout:\AnsAll>{
       \node[below=2.75mm,align=center,font=\large] at(current page.center|-@.south) {Discover \textit{\subnode{desc@syntactic-properties}{syntactic}/\subnode{desc@semantic-properties}{semantic} properties} of programs\\\subnode{desc@no-execute}{\textsb{without}} running them.\rlap{\supercite{rival2020introduction}}};
    }
    \onslide<4->{
       \node[below left,xshift=-2mm] (@) at (current page.east) {\scalebox{.65}{\usebox\PinguBoxB}};
       \node[below left,yshift=-2.5mm] at (@.north west) {\textbf{\large What} is abstract interpretation (in this context)?};
    }
-   \onslide<5->{
+   \onslide<5-|handout:\AnsAll>{
       \tikzset{@/.style={}}
       \only<6->{
          \tikzset{@/.style={lightgray}}
       }
       \node[below,align=center,@,font=\large,yshift=15mm] (@) at(current page.center|-@.south) {A theory and framework to \textit{systematically} derive sound\\static analyses by \textsb{abstracting} program semantics.\rlap{\supercite{cousout2021principles}}
       };
-      \onslide<7->{
+      \onslide<7-|handout:\AnsAll>{
          \node[align=center,below,font=\large] at (@.south) {%
             A way to soundly over-approximate all possible program behaviors.
          };
@@ -1289,7 +1298,7 @@ System.out.print(x);
 \end{uncoverenv}
 \begin{tikzpicture}[overlay,remember picture]
    \node[below left=4mm] at(current page.north east) {\Logo[2.5cm]{https://www.sonarsource.com/products/sonarqube/ide/}{sonar}};
-   \node[above right,yshift=4mm,bottom note] at(current page.south west) {\link{https://github.com/SonarSource}{github.com/SonarSource/sonar-java}};
+   \node[above right,yshift=4mm,bottom note] at(current page.south west) {\link{https://github.com/SonarSource/sonar-java}{github.com/SonarSource/sonar-java}};
    \only<23-|handout:2>{
       \node[above left,bottom note,yshift=4mm] at(current page.south east) {\cite{10.5555/1592955}~\citetitle{10.5555/1592955} (\citeauthor{10.5555/1592955})};
    }
@@ -1315,6 +1324,7 @@ x = 42;|\onslide<1->|
    \node[above right,bottom note, yshift=4mm] at(current page.south west) {\link{https://github.com/SonarSource/sonar-java/blob/2f00b371159650d76208e35d3f539eb3c65ada38/java-checks/src/main/java/org/sonar/java/checks/DeadStoreCheck.java\#L51}{Implementation of Rule S1854}};
    \begin{uncoverenv}<9-|handout:2>
       \xlstsetmintedstyle{plain number}
+      \only<9-|handout:2>{\LinkLineNumbers{https://github.com/SonarSource/sonar-java/blob/2f00b371159650d76208e35d3f539eb3c65ada38/java-checks/src/main/java/org/sonar/java/checks/DeadStoreCheck.java}}% no hidden links while covered
       \node[above left=2mm,yshift=5.5mm,text width=.75\paperwidth,fill=white,draw,rounded corners=3pt,inner ysep=0pt,fill opacity=.95,drop shadow={fill=lightgray!50}] at(current page.south east) {\lstfs{8}%
 \begin{minted}[firstnumber=82,morekeywords={[3]{CFG,Block,LiveVariables}},xleftmargin=7mm,prebreak={}]{java}
 LiveVariables liveVariables = LiveVariables.analyze(cfg);
@@ -1350,6 +1360,7 @@ for(CFG.Block block : cfg.blocks()) {
    \node[above right,bottom note, yshift=4mm] at(current page.south west) {\link{https://github.com/SonarSource/sonar-java/blob/2f00b371159650d76208e35d3f539eb3c65ada38/java-checks-aws/src/main/java/org/sonar/java/checks/security/HardCodedCredentialsShouldNotBeUsedCheck.java\#L45}{Implementation of Rule S6437}};
    \begin{uncoverenv}<10-|handout:2>
       \xlstsetmintedstyle{plain number}
+      \only<10-|handout:2>{\LinkLineNumbers{https://github.com/SonarSource/sonar-java/blob/2f00b371159650d76208e35d3f539eb3c65ada38/java-checks-aws/src/main/java/org/sonar/java/checks/security/HardCodedCredentialsShouldNotBeUsedCheck.java}}% no hidden links while covered
       \xlstblacklistlinenumbers{113}
       \node[above left=2mm,yshift=5.5mm,text width=.85\paperwidth,fill=white,draw,rounded corners=3pt,inner ysep=0pt,fill opacity=.95,drop shadow={fill=lightgray!50}] at(current page.south east) {\lstfs{7}%
 \begin{minted}[firstnumber=109,morekeywords={[3]{ExpressionTree,JavaFileScannerContext,Location,ISSUE_MESSAGE}},xleftmargin=7mm,prebreak={}]{java}
@@ -1467,7 +1478,7 @@ for (int targetArgumentIndex : method.indices) {
    \draw[gray,Kite-] (jbc) to[out=80,in=260] ++(2mm,7.5mm) node[above,bottom note,align=center] {Language-Specific\\Frontends};
 }
 \onslide<11->{%
-   \draw[gray,-Kite] ([xshift=-4.25mm]jbc.south) to[out=-80,in=180] ++(6mm,-3mm) node[right,bottom note,align=center] (cfg-dr-note) {\link{https://github.com/lisa-analyzer/lisa/blob/2543b47cfdb0a968a064d16f000fa0ad1d823125/lisa/lisa-analyses/src/main/java/it/unive/lisa/analysis/dataflow/Liveness.java\#L25}{Liveness}, \link{https://github.com/lisa-analyzer/lisa/blob/cd351110a5c47f69a16f0ca025058ad5a53976cb/lisa/lisa-analyses/src/main/java/it/unive/lisa/analysis/numeric/Pentagon.java\#L47}{Pentagons},~\ldots};
+   \draw[gray,-Kite] ([xshift=-4.25mm]jbc.south) to[out=-80,in=180] ++(6mm,-3mm) node[right,bottom note,align=center] (cfg-dr-note) {\link{https://github.com/lisa-analyzer/lisa/blob/2543b47cfdb0a968a064d16f000fa0ad1d823125/lisa/lisa-analyses/src/main/java/it/unive/lisa/analysis/dataflow/Liveness.java\#L25}{Liveness}, \link{https://github.com/lisa-analyzer/lisa/blob/cd351110a5c47f69a16f0ca025058ad5a53976cb/lisa/lisa-analyses/src/main/java/it/unive/lisa/analysis/numeric/Pentagon.java\#L48}{Pentagons},~\ldots};
 }
 \onslide<12->{
    \node[above=3.5mm,gray,xshift=20.5mm] (theory) at(@techn.north) {\textsb{\normalsize Theory}};
@@ -1494,7 +1505,7 @@ for (int targetArgumentIndex : method.indices) {
 
 \makeatletter
 % https://github.com/lisa-analyzer/lisa/blob/bd00779ab87e1cd31ed01b97d9b0e71b922f5bcf/lisa/lisa-analyses/src/main/java/it/unive/lisa/analysis/numeric/Interval.java#L47
-\def\FakeLineNumber#1{\llap{\xlstGetStyle{linenumbers}\href{https://github.com/lisa-analyzer/lisa/blob/bd00779ab87e1cd31ed01b97d9b0e71b922f5bcf/lisa/lisa-analyses/src/main/java/it/unive/lisa/analysis/numeric/Interval.java\#L#1}{\underline{\xlst@lst@num@consume{#1}}}~~~}}
+\def\FakeLineNumber#1{\llap{\xlstGetStyle{linenumbers}\SourceLine{https://github.com/lisa-analyzer/lisa/blob/bd00779ab87e1cd31ed01b97d9b0e71b922f5bcf/lisa/lisa-analyses/src/main/java/it/unive/lisa/analysis/numeric/Interval.java}{#1}{\xlst@lst@num@consume{#1}}~~~}}
 
 \begin{frame}[fragile]{\textcolor{gray}{LiSA ---~}Interval Analysis\textsuperscript{\color{gray}\smaller[2]\cite[p.\,389]{cousout2021principles}}}
 \lstfs{8}
@@ -1551,8 +1562,8 @@ for (int targetArgumentIndex : method.indices) {
 |\onslide<4->{\FakeLineNumber{149}}\onslide<4->|      var i = (Integer) constant.getValue();
 |\onslide<4->{\FakeLineNumber{150}}\onslide<4->|      return new Interval(i, i);
 |\onslide<4->{\FakeLineNumber{151}}\onslide<4->|   }
-|\onslide<5->{\FakeLineNumber{152}}\onslide<5->|   return top();|\onslide<1->|
-|\onslide<3->{\FakeLineNumber{153}}\onslide<3->|}|\medskip\onslide<1->|
+|\onslide<5->{\FakeLineNumber{153}}\onslide<5->|   return top();|\onslide<1->|
+|\onslide<3->{\FakeLineNumber{154}}\onslide<3->|}|\medskip\onslide<1->|
 |\onslide<6->{\FakeLineNumber{157}}\onslide<6->|public Interval evalUnaryExpression(UnaryOperator op,
 |\onslide<6->{\FakeLineNumber{158}}|    Interval arg, :ldots:) { :ldots: }|\onslide<1->|
 |\onslide<7->{\FakeLineNumber{188}}\onslide<7->|public Interval evalBinaryExpression(BinaryOperator op,
@@ -1590,7 +1601,7 @@ for (int targetArgumentIndex : method.indices) {
             \node[right=4mm] at(current bounding box.east) {\ldots}; % types for typescript, ...
          }
       \end{tikzpicture}}\only<7-|handout:2>{~\\\color{gray}Renaming, Code Actions,~\ldots}
-      \item<6-> Relies on the \link{https://github.com/eclipse/eclipse.jdt.ls}{Eclipse JDT Language Server}
+      \item<6-> Relies on the \link{https://github.com/eclipse-jdtls/eclipse.jdt.ls}{Eclipse JDT Language Server}
    \end{itemize}
    
 \begin{uncoverenv}<8-|handout:2>
@@ -1635,10 +1646,10 @@ for (int targetArgumentIndex : method.indices) {
 \subsection{lintr}
 \againframe<7,20|handout:6>{tool-slide}
 \begin{frame}[fragile]{lintr}
-\lstfs{8}
+\lstfs[1.3]{8}% even line spacing
    \begin{itemize}
-      \item<2-> A linter for the \tikzmarknode{r-prog-lang}{R programming language}
-\begin{columns}[onlytextwidth,c]
+      \item<2-> A linter for the \tikzmarknode{r-prog-lang}{R programming language}\vspace*{-.75\baselineskip}
+\begin{columns}[onlytextwidth,T]
 \column{.04\linewidth}
 \column{.3\linewidth}
 \begin{overlayarea}{\linewidth}{5.5\baselineskip}% constant height, nothing jumps
@@ -1662,20 +1673,22 @@ for (int targetArgumentIndex : method.indices) {
 \end{onlyenv}
 \end{overlayarea}
 \column<11-|handout:1>{.365\linewidth}
-\color{black}\vspace*{-\baselineskip}%
+\begin{overlayarea}{\linewidth}{5.5\baselineskip}\color{black}%
 \begin{minted}[escapeinside=||]{R}
 |\onslide<12->|`if` <- function(...) 42|\onslide<1->|
 if(TRUE) print(3) # |\xlstGetStyle{comments}\only<-11|handout:0>{3}\only<12-|handout:1>{42}||\onslide<1->|
 \end{minted}
+\end{overlayarea}
 \column<13-|handout:1>{.3\linewidth}
-\color{black}\vspace*{-\baselineskip}%
+\begin{overlayarea}{\linewidth}{5.5\baselineskip}\color{black}%
 \begin{minted}[escapeinside=||]{R}
 x <- 2
 |\onslide<14->|`<-` <- `*`|\onslide<1->|
 x <- 21 |\onslide<14->|# 42|\onslide<1->|
 \end{minted}
+\end{overlayarea}
 \end{columns}\color{black}
-\vspace*{-1\baselineskip}
+\vspace*{.75\baselineskip}
 
    \item<15-|handout:1> \color{black}Common static analysis strategies have their\ldots{} problems with R
    \item<16-|handout:1> \color{black}Most of R's users are no computer scientists \onslide<17->{\color{gray}\footnotesize(just a small set of existing work)}
@@ -1773,7 +1786,7 @@ try_silently(eval(envir = env,parse(text = code, keep.sou:c:rce = TRUE)))
 
 \savebox\PartyPingu{\tikz{\pingu[wings wave,eyes wink,tie=purple]}}
 \begin{frame}[fragile]{flowR}
-   \lstfs{8}
+   \lstfs[1.3]{8}% even line spacing
    \begin{itemize}
       \itemsep6pt
       \item<2-> A static analysis framework for R
@@ -1781,7 +1794,7 @@ try_silently(eval(envir = env,parse(text = code, keep.sou:c:rce = TRUE)))
          \onslide<5->{\color{gray}{\only<6->{\color{black}}Florian Sihler}, \color{gray}Julian Schubert, Oliver Gerstl, Lars Pfrenger, Johanna Scheck,\\Felix Schlegel, Ruben Dunkel, Thomas Schöller, Tim Schmidt,~\ldots}%
       \item<7-> Let's get back to R:
 \begin{uncoverenv}<8->
-   \begin{columns}[onlytextwidth,c]
+   \begin{columns}[onlytextwidth,T]
 \column{.04\linewidth}
 \column{.3\linewidth}
 \begin{minted}{R}
@@ -1792,13 +1805,13 @@ y <- 42
 f() # 42
 \end{minted}
 \column{.365\linewidth}
-\color{black}\vspace*{-\baselineskip}%
+\color{black}%
 \begin{minted}{R}
 `if` <- function(...) 42
 if(TRUE) print(3) # 42
 \end{minted}
 \column{.3\linewidth}
-\color{black}\vspace*{-\baselineskip}%
+\color{black}%
 \begin{minted}{R}
 x <- 2
 `<-` <- `*`
@@ -2193,7 +2206,7 @@ f_1(39)
 \begin{frame}[c]{\textcolor{gray}{flowR ---} A LOT More\ldots}
    \begin{tikzpicture}[overlay,remember picture]
       \onslide<2->{
-         \node[above=5mm,xshift=-4mm] at(current page.south) {\resizebox*!{.765\paperheight}{\usebox\FlowRview}};
+         \node[above=5mm,xshift=-4mm] at(current page.south) {\resizebox*!{.74\paperheight}{\usebox\FlowRview}};
       }
       \node[below left=2mm,yshift=3.5mm] at(current page.north east) {\Logo[2.1cm]{https://flowr-analysis.github.io/flowr/}{flowr}};
    \end{tikzpicture}
