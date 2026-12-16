@@ -26,6 +26,7 @@ jobs:
           root_file: |
             static_analysis.tex
             static_analysis-noanim.tex
+            static_analysis-gaps.tex
         
       - name: 📄 Compile the Abstract Interpretation Lecture
         uses: xu-cheng/latex-action@v4
@@ -34,6 +35,7 @@ jobs:
           root_file: |
             abstract_interpretation.tex
             abstract_interpretation-noanim.tex
+            abstract_interpretation-gaps.tex
 
       - name: 📄 Compile the Static Analyzers Lecture
         uses: xu-cheng/latex-action@v4
@@ -42,7 +44,16 @@ jobs:
           root_file: |
             real_world_sa.tex
             real_world_sa-noanim.tex
+            real_world_sa-gaps.tex
           
+      - name: 📄 Compile the Lisa Exercise
+        uses: xu-cheng/latex-action@v4
+        with:
+          working_directory: exercise_lisa
+          root_file: |
+            exercise_lisa.tex
+            exercise_lisa-noanim.tex
+
       - name: Generate Previews
         run: |
           pdftoppm -png -f 1 -l 1 lecture_static_analysis/static_analysis.pdf preview-sa
@@ -56,7 +67,7 @@ jobs:
         run: |
           git config --local user.email "action@github.com"
           git config --local user.name "GitHub Action"
-          git add -f preview-abstract.png preview-static.png preview-sa.png lecture_static_analysis/static_analysis.pdf lecture_static_analysis/static_analysis-noanim.pdf lecture_abstract_interpretation/abstract_interpretation.pdf lecture_abstract_interpretation/abstract_interpretation-noanim.pdf lecture_static_analyzers/real_world_sa.pdf lecture_static_analyzers/real_world_sa-noanim.pdf
+          git add -f preview-abstract.png preview-static.png preview-sa.png lecture_static_analysis/static_analysis.pdf lecture_static_analysis/static_analysis-noanim.pdf lecture_static_analysis/static_analysis-gaps.pdf lecture_abstract_interpretation/abstract_interpretation.pdf lecture_abstract_interpretation/abstract_interpretation-noanim.pdf lecture_abstract_interpretation/abstract_interpretation-gaps.pdf lecture_static_analyzers/real_world_sa.pdf lecture_static_analyzers/real_world_sa-noanim.pdf lecture_static_analyzers/real_world_sa-gaps.pdf exercise_lisa/exercise_lisa.pdf exercise_lisa/exercise_lisa-noanim.pdf
           git commit -m "Newly compiled data"
 
       - name: Push changes
